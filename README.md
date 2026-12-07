@@ -374,3 +374,7 @@ Developed as part of **CSE470 — Software Engineering** at **BRAC University (G
   <br />
   <sub>Built with care by Team TrueLabel &middot; <a href="https://truelabel.up.railway.app/">truelabel.up.railway.app</a> &middot; <a href="https://youtu.be/E8ALHdqVbfQ">Sprint 1 Video</a></sub>
 </div>
+
+## Architecture
+
+[Components, data flow and maintenance notes](ARCHITECTURE.md)
