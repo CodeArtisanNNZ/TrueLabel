@@ -15,6 +15,7 @@ import { Notification } from '../areas/personal-food/models/notification.entity'
 import { FoodSafetyDocument } from '../areas/food-safety/models/food-safety-document.entity';
 import { ManufacturerLicence } from '../areas/food-safety/models/manufacturer-licence.entity';
 import { FoodBatch } from '../areas/food-safety/models/food-batch.entity';
+import { FoodAlert } from '../areas/food-safety/models/food-alert.entity';
 import { FoodReview } from '../areas/community/models/food-review.entity';
 import { ModerationAction } from '../areas/community/models/moderation-action.entity';
 import { FoodReport } from '../areas/community/models/food-report.entity';
@@ -62,6 +63,7 @@ const ALL_ENTITIES = [
   FoodSafetyDocument,
   ManufacturerLicence,
   FoodBatch,
+  FoodAlert,
   FoodReview,
   FoodReport, ModerationAction,
   ReportEvidence,

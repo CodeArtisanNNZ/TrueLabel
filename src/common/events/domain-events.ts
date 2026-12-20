@@ -9,6 +9,7 @@ export const DOMAIN_EVENTS = {
   REPORT_CONFIRMED: 'truelabel.report.confirmed',
   REPORT_CHANGED: 'truelabel.report.changed',
   PREFERENCE_CHANGED: 'truelabel.preference.changed',
+  RECALL_CHANGED: 'truelabel.recall.changed',
 } as const;
 
 export interface ProductChangedEvent {
@@ -41,6 +42,24 @@ export interface ReviewChangedEvent {
 export interface ReportChangedEvent {
   productId: number;
   reportId?: number;
+}
+
+/**
+ * Emitted when a food recall or safety advisory is issued or closed (Feature F08).
+ * Listeners: AppCacheService (invalidation), FoodScoreService (rescore), and future N2 (retroactive intake scan).
+ */
+export interface RecallChangedEvent {
+  alertId: number;
+  referenceCode: string;
+  productId: number;
+  batchCode?: string | null;
+  alertType: 'recall' | 'advisory';
+  severity: 'critical' | 'warning' | 'info';
+  status: 'open' | 'closed';
+  action: 'issued' | 'closed';
+  reason: string;
+  affectedStartDate?: string | null;
+  affectedEndDate?: string | null;
 }
 
 export interface PreferenceChangedEvent {
