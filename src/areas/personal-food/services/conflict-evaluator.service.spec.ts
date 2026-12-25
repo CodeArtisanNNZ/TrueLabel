@@ -291,6 +291,49 @@ describe('ConflictEvaluatorService (Pure Domain Engine)', () => {
       expect(syrupResult.hasDietaryConflict).toBe(true);
       expect(syrupResult.dietaryMismatches).toContain('Keto');
     });
+
+    it('should detect Kosher conflict for pork or shellfish ingredients', () => {
+      const kosherProfile: PreferenceProfile = {
+        ...mockProfile,
+        dietaryPreferences: ['Kosher'],
+        allergies: [],
+      };
+      const shrimpProduct: FoodProduct = {
+        ...baseProduct,
+        dietaryTags: [],
+        ingredients: [
+          { id: 1, name: 'Dried Shrimp Extract', isAllergen: true, allergenType: 'Shellfish', orderIndex: 1 } as any,
+        ],
+      };
+
+      const result = evaluator.evaluateProductConflict(kosherProfile, shrimpProduct);
+      expect(result.hasDietaryConflict).toBe(true);
+      expect(result.dietaryMismatches).toContain('Kosher');
+      expect(result.conflicts.some((c) => c.severity === 'critical')).toBe(true);
+    });
+
+    it('should flag mislabelled Vegan, Gluten-Free, and Dairy-Free tags when ingredients contradict them', () => {
+      const veganProfile: PreferenceProfile = {
+        ...mockProfile,
+        dietaryPreferences: ['Vegan', 'Gluten-Free', 'Dairy-Free'],
+        allergies: [],
+      };
+      const mislabelledProduct: FoodProduct = {
+        ...baseProduct,
+        dietaryTags: ['Vegan', 'Gluten-Free', 'Dairy-Free'],
+        ingredients: [
+          { id: 1, name: 'Whey Powder', isAllergen: false, allergenType: null, orderIndex: 1 } as any,
+          { id: 2, name: 'Wheat Starch', isAllergen: false, allergenType: null, orderIndex: 2 } as any,
+        ],
+      };
+
+      const result = evaluator.evaluateProductConflict(veganProfile, mislabelledProduct);
+      expect(result.hasDietaryConflict).toBe(true);
+      expect(result.dietaryMismatches).toEqual(
+        expect.arrayContaining(['Vegan', 'Gluten-Free', 'Dairy-Free']),
+      );
+      expect(result.conflicts.some((c) => c.title.includes('Dietary Tag Conflict'))).toBe(true);
+    });
   });
 
   describe('Nutritional Guardrails', () => {

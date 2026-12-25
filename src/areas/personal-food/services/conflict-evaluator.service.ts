@@ -41,6 +41,7 @@ export const STANDARD_DIETS = [
   'Gluten-Free',
   'Dairy-Free',
   'Halal',
+  'Kosher',
   'Keto',
 ];
 
@@ -238,6 +239,9 @@ export class ConflictEvaluatorService {
       case 'halal':
         this.checkHalal(productTags, ingredients, dietaryMismatches, conflicts);
         break;
+      case 'kosher':
+        this.checkKosher(ingredients, dietaryMismatches, conflicts);
+        break;
       case 'keto':
         this.checkKeto(productTags, ingredients, product, dietaryMismatches, conflicts);
         break;
@@ -251,34 +255,51 @@ export class ConflictEvaluatorService {
     conflicts: ConflictItem[],
   ): void {
     const isTaggedVegan = productTags.includes('vegan');
-    if (!isTaggedVegan) {
-      const animalIngredient = ingredients.find((i) => {
-        const n = i.name.toLowerCase();
-        return (
-          n.includes('milk') ||
-          n.includes('egg') ||
-          n.includes('honey') ||
-          n.includes('gelatin') ||
-          n.includes('beef') ||
-          n.includes('chicken') ||
-          n.includes('pork') ||
-          n.includes('fish') ||
-          n.includes('whey') ||
-          n.includes('cheese') ||
-          n.includes('butter')
-        );
-      });
+    const animalIngredient = ingredients.find((i) => {
+      const n = i.name.toLowerCase();
+      return (
+        n.includes('milk') ||
+        n.includes('dairy') ||
+        n.includes('whey') ||
+        n.includes('casein') ||
+        n.includes('butter') ||
+        n.includes('cheese') ||
+        n.includes('yogurt') ||
+        n.includes('cream') ||
+        n.includes('lactose') ||
+        n.includes('ghee') ||
+        n.includes('egg') ||
+        n.includes('albumin') ||
+        n.includes('honey') ||
+        n.includes('beeswax') ||
+        n.includes('gelatin') ||
+        n.includes('beef') ||
+        n.includes('chicken') ||
+        n.includes('pork') ||
+        n.includes('lard') ||
+        n.includes('bacon') ||
+        n.includes('ham') ||
+        n.includes('fish') ||
+        n.includes('anchovy') ||
+        n.includes('shellfish') ||
+        n.includes('shrimp') ||
+        n.includes('meat')
+      );
+    });
 
-      if (animalIngredient) {
-        dietaryMismatches.push('Vegan');
-        conflicts.push({
-          category: 'dietary',
-          severity: 'warning',
-          title: 'Dietary Mismatch: Vegan',
-          description: `You prefer a Vegan diet, but this product contains "${animalIngredient.name}" and is not certified vegan.`,
-          source: animalIngredient.name,
-        });
-      }
+    if (animalIngredient) {
+      dietaryMismatches.push('Vegan');
+      conflicts.push({
+        category: 'dietary',
+        severity: 'warning',
+        title: isTaggedVegan
+          ? 'Dietary Tag Conflict: Vegan'
+          : 'Dietary Mismatch: Vegan',
+        description: isTaggedVegan
+          ? `Declared "Vegan" tag contradicts listed ingredient "${animalIngredient.name}".`
+          : `You prefer a Vegan diet, but this product contains "${animalIngredient.name}" and is not certified vegan.`,
+        source: animalIngredient.name,
+      });
     }
   }
 
@@ -317,26 +338,32 @@ export class ConflictEvaluatorService {
     conflicts: ConflictItem[],
   ): void {
     const isTaggedGf = productTags.includes('gluten-free');
-    if (!isTaggedGf) {
-      const glutenIng = ingredients.find((i) => {
-        const n = i.name.toLowerCase();
-        return (
-          n.includes('wheat') ||
-          n.includes('barley') ||
-          n.includes('rye') ||
-          n.includes('gluten')
-        );
+    const glutenIng = ingredients.find((i) => {
+      const n = i.name.toLowerCase();
+      return (
+        n.includes('wheat') ||
+        n.includes('barley') ||
+        n.includes('rye') ||
+        n.includes('malt') ||
+        n.includes('semolina') ||
+        n.includes('spelt') ||
+        n.includes('triticale') ||
+        n.includes('gluten')
+      );
+    });
+    if (glutenIng) {
+      dietaryMismatches.push('Gluten-Free');
+      conflicts.push({
+        category: 'dietary',
+        severity: 'warning',
+        title: isTaggedGf
+          ? 'Dietary Tag Conflict: Gluten-Free'
+          : 'Dietary Mismatch: Gluten-Free',
+        description: isTaggedGf
+          ? `Declared "Gluten-Free" tag contradicts listed ingredient "${glutenIng.name}".`
+          : `Product contains "${glutenIng.name}" and is not tagged Gluten-Free.`,
+        source: glutenIng.name,
       });
-      if (glutenIng) {
-        dietaryMismatches.push('Gluten-Free');
-        conflicts.push({
-          category: 'dietary',
-          severity: 'warning',
-          title: 'Dietary Mismatch: Gluten-Free',
-          description: `Product contains "${glutenIng.name}" and is not tagged Gluten-Free.`,
-          source: glutenIng.name,
-        });
-      }
     }
   }
 
@@ -347,28 +374,67 @@ export class ConflictEvaluatorService {
     conflicts: ConflictItem[],
   ): void {
     const isTaggedDf = productTags.includes('dairy-free') || productTags.includes('vegan');
-    if (!isTaggedDf) {
-      const dairyIng = ingredients.find((i) => {
-        const n = i.name.toLowerCase();
-        return (
-          n.includes('milk') ||
-          n.includes('whey') ||
-          n.includes('casein') ||
-          n.includes('butter') ||
-          n.includes('cheese') ||
-          n.includes('yogurt')
-        );
+    const dairyIng = ingredients.find((i) => {
+      const n = i.name.toLowerCase();
+      return (
+        n.includes('milk') ||
+        n.includes('whey') ||
+        n.includes('casein') ||
+        n.includes('butter') ||
+        n.includes('cheese') ||
+        n.includes('yogurt') ||
+        n.includes('cream') ||
+        n.includes('lactose') ||
+        n.includes('ghee')
+      );
+    });
+    if (dairyIng) {
+      dietaryMismatches.push('Dairy-Free');
+      conflicts.push({
+        category: 'dietary',
+        severity: 'warning',
+        title: isTaggedDf
+          ? 'Dietary Tag Conflict: Dairy-Free'
+          : 'Dietary Mismatch: Dairy-Free',
+        description: isTaggedDf
+          ? `Declared "Dairy-Free" or "Vegan" tag contradicts listed dairy ingredient "${dairyIng.name}".`
+          : `Product contains dairy ingredient "${dairyIng.name}".`,
+        source: dairyIng.name,
       });
-      if (dairyIng) {
-        dietaryMismatches.push('Dairy-Free');
-        conflicts.push({
-          category: 'dietary',
-          severity: 'warning',
-          title: 'Dietary Mismatch: Dairy-Free',
-          description: `Product contains dairy ingredient "${dairyIng.name}".`,
-          source: dairyIng.name,
-        });
-      }
+    }
+  }
+
+  private checkKosher(
+    ingredients: any[],
+    dietaryMismatches: string[],
+    conflicts: ConflictItem[],
+  ): void {
+    const nonKosherKeywords = [
+      'pork',
+      'bacon',
+      'ham',
+      'lard',
+      'shellfish',
+      'shrimp',
+      'crab',
+      'lobster',
+      'oyster',
+      'clam',
+      'mussel',
+    ];
+    const forbiddenIng = ingredients.find((i) => {
+      const n = i.name.toLowerCase();
+      return nonKosherKeywords.some((kw) => n.includes(kw));
+    });
+    if (forbiddenIng) {
+      dietaryMismatches.push('Kosher');
+      conflicts.push({
+        category: 'dietary',
+        severity: 'critical',
+        title: `Non-Kosher Ingredient: ${forbiddenIng.name}`,
+        description: `Contains "${forbiddenIng.name}", which conflicts with Kosher dietary standards.`,
+        source: forbiddenIng.name,
+      });
     }
   }
 
