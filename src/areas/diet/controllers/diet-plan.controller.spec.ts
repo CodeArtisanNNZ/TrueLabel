@@ -82,13 +82,25 @@ describe('DietPlanController (Unit Tests - N4)', () => {
   });
 
   it('toggleMealCompleted updates completion and redirects back to the same day tab', async () => {
-    const req: any = { session: { user: { id: 5, role: 'consumer' } } };
+    const req: any = { session: { user: { id: 5, role: 'consumer' } }, body: {} };
     const res: any = { redirect: jest.fn() };
 
     await controller.toggleMealCompleted(12, 1, req, res);
 
     expect(service.toggleItemCompletion).toHaveBeenCalledWith(12, 1, 5);
     expect(res.redirect).toHaveBeenCalledWith(expect.stringMatching(/^\/diet\/plans\/12\?day=1&success=/));
+  });
+
+  it('toggleMealCompleted redirects back to /diet/recovery/:id when returnTo is recovery', async () => {
+    const req: any = {
+      session: { user: { id: 5, role: 'consumer' } },
+      body: { returnTo: 'recovery' },
+    };
+    const res: any = { redirect: jest.fn() };
+
+    await controller.toggleMealCompleted(12, 1, req, res);
+
+    expect(res.redirect).toHaveBeenCalledWith(expect.stringMatching(/^\/diet\/recovery\/12\?day=1&success=/));
   });
 
   it('getPlanDetail includes pre-computed dietVisual ViewModel', async () => {

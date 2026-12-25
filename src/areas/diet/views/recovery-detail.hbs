@@ -99,13 +99,14 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <form method="POST" action="/diet/plans/{{../plan.id}}/items/{{this.id}}/toggle" class="inline">
-                  <input type="hidden" name="_csrf" value="{{../../csrfToken}}">
+                <form method="POST" action="/diet/plans/{{../../plan.id}}/items/{{this.id}}/toggle" class="inline">
+                  <input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
+                  <input type="hidden" name="returnTo" value="recovery">
                   <button type="submit" class="tl-btn tl-btn-sm {{#if this.isCompleted}}tl-btn-secondary{{else}}tl-btn-emerald-soft{{/if}}">
                     {{#if this.isCompleted}}Undo{{else}}Mark done{{/if}}
                   </button>
                 </form>
-                <a href="/diet/plans/{{../plan.id}}/items/{{this.id}}/swap" class="tl-btn tl-btn-sm tl-btn-subtle">
+                <a href="/diet/plans/{{../../plan.id}}/items/{{this.id}}/swap?from=recovery" class="tl-btn tl-btn-sm tl-btn-subtle">
                   Swap meal
                 </a>
               </div>

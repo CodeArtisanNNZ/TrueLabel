@@ -177,6 +177,7 @@ export class DietPlanController {
     @Req() req: Request,
     @Query('page') page?: string,
     @Query('error') error?: string,
+    @Query('from') from?: string,
   ) {
     const data = await this.dietPlanService.getSwapCandidates(
       id,
@@ -186,11 +187,16 @@ export class DietPlanController {
       8,
     );
 
+    const isRecovery = from === 'recovery' || data.plan.planType === 'recovery';
+    const baseDetailPath = isRecovery ? '/diet/recovery' : '/diet/plans';
+
     return {
       title: `Swap ${data.currentItem.productNameSnapshot} — TrueLabel`,
       activeNav: 'diet',
       user: req.session.user,
       plan: data.plan,
+      returnTo: isRecovery ? 'recovery' : '',
+      backUrl: `${baseDetailPath}/${data.plan.id}?day=${data.currentItem.dayOfWeek}`,
       currentItem: {
         ...data.currentItem,
         slotLabel: SLOT_LABELS[data.currentItem.mealSlot] || data.currentItem.mealSlot,
@@ -215,6 +221,8 @@ export class DietPlanController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
+    const returnTo = req.body?.returnTo === 'recovery' ? 'recovery' : '';
+    const basePath = returnTo === 'recovery' ? '/diet/recovery' : '/diet/plans';
     try {
       const updated = await this.dietPlanService.swapMealItem(
         id,
@@ -223,11 +231,12 @@ export class DietPlanController {
         req.session.user.id,
       );
       return res.redirect(
-        `/diet/plans/${id}?day=${updated.dayOfWeek}&success=${encodeURIComponent(`Meal swapped to ${updated.productNameSnapshot}.`)}`,
+        `${basePath}/${id}?day=${updated.dayOfWeek}&success=${encodeURIComponent(`Meal swapped to ${updated.productNameSnapshot}.`)}`,
       );
     } catch (err: any) {
+      const fromQuery = returnTo === 'recovery' ? '&from=recovery' : '';
       return res.redirect(
-        `/diet/plans/${id}/items/${itemId}/swap?error=${encodeURIComponent(err.message || 'Swap failed tolerance or profile safety check.')}`,
+        `/diet/plans/${id}/items/${itemId}/swap?error=${encodeURIComponent(err.message || 'Swap failed tolerance or profile safety check.')}${fromQuery}`,
       );
     }
   }
@@ -245,8 +254,9 @@ export class DietPlanController {
         itemId,
         req.session.user.id,
       );
+    const basePath = req.body?.returnTo === 'recovery' ? '/diet/recovery' : '/diet/plans';
     return res.redirect(
-      `/diet/plans/${id}?day=${item.dayOfWeek}&success=${encodeURIComponent(`Updated meal log. Plan adherence: ${adherencePercentage}%.`)}`,
+      `${basePath}/${id}?day=${item.dayOfWeek}&success=${encodeURIComponent(`Updated meal log. Plan adherence: ${adherencePercentage}%.`)}`,
     );
   }
 
