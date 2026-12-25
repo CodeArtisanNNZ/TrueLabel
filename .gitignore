@@ -44,6 +44,7 @@ Thumbs.db
 *.swo
 
 # Local proposal & diagram drafts
+docs/local/
 CLASS_DIAGRAM.md
 CLASS_DIAGRAM_SPECIFICATION.pdf
 CLASS_DIAGRAM_SPECIFICATION.tex
