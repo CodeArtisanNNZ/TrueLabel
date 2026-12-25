@@ -169,4 +169,23 @@ describe('DietPlanService (Unit Tests - N4)', () => {
     expect(result.adherencePercentage).toBe(50);
     expect(planRepo.update).toHaveBeenCalledWith(7, { adherencePercentage: 50 });
   });
+
+  it('clamps out-of-range page requests and re-queries the last valid page', async () => {
+    const samplePlans = [{ id: 11, userId: 5, status: 'active' }];
+    planRepo.findAndCount
+      .mockResolvedValueOnce([[], 7])
+      .mockResolvedValueOnce([samplePlans, 7]);
+
+    const res = await service.getUserPlans(5, { page: 99, limit: 6 });
+
+    expect(res.page).toBe(2);
+    expect(res.totalPages).toBe(2);
+    expect(res.hasNextPage).toBe(false);
+    expect(res.hasPrevPage).toBe(true);
+    expect(res.items).toEqual(samplePlans);
+    expect(planRepo.findAndCount).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ skip: 6, take: 6 }),
+    );
+  });
 });
