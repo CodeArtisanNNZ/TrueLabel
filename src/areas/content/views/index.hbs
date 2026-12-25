@@ -1,106 +1,215 @@
-<div class="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6">
-  <!-- Editorial Header -->
-  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E0DCCB] dark:border-emerald-950">
-    <div class="space-y-1.5 max-w-2xl">
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        Health &amp; food blog
-      </h1>
-      <p class="text-sm text-slate-600 dark:text-slate-300">
-        Evidence-based guides on reading nutrition labels, spotting hidden additives, and choosing safer packaged foods.
-      </p>
-    </div>
+<div class="bg-white dark:bg-[#0d141c] border border-[#E5E2D6] dark:border-slate-800/80 rounded-2xl overflow-hidden">
+  <div class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-10">
 
-    {{#if (eq user.role "admin")}}
-      <a href="/blog/admin" class="tl-btn tl-btn-dark tl-btn-sm shrink-0">
-        Manage blog &amp; vlog
+    <!-- Publication Masthead -->
+    <header class="pt-8 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#191919] dark:text-white tracking-tight leading-tight">
+          TrueLabel Journal
+        </h1>
+        <p class="text-sm sm:text-base text-[#6B6B6B] dark:text-slate-400 leading-relaxed">
+          Clear, evidence-backed stories on food labels, additives, nutrition science, and safer everyday eating.
+        </p>
+      </div>
+
+      {{#if (eq user.role "admin")}}
+        <a href="/blog/admin" class="tl-btn tl-btn-dark tl-btn-sm self-start sm:self-end shrink-0 rounded-full px-4">
+          Write &amp; manage
+        </a>
+      {{/if}}
+    </header>
+
+    <!-- Medium-Style Sticky Underline Navigation -->
+    <nav aria-label="Blog topics" class="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#E8E8E8] dark:border-slate-800">
+      <a
+        href="/blog{{#if filters.q}}?q={{filters.q}}{{/if}}"
+        class="whitespace-nowrap py-3.5 text-sm transition-colors border-b-2 -mb-px min-h-[44px] inline-flex items-center {{#unless (or filters.postType filters.category)}}border-[#191919] dark:border-white text-[#191919] dark:text-white font-semibold{{else}}border-transparent text-[#6B6B6B] dark:text-slate-400 hover:text-[#191919] dark:hover:text-white{{/unless}}"
+      >
+        For you
       </a>
-    {{/if}}
-  </div>
-
-  <!-- Search & Category Filter Bar -->
-  <form action="/blog" method="GET" class="bg-white dark:bg-[#0f1d17] border border-[#E0DCCB] dark:border-emerald-900/70 rounded-2xl p-4 space-y-3">
-    <div class="flex flex-col sm:flex-row gap-2.5">
-      <input
-        type="text"
-        name="q"
-        value="{{filters.q}}"
-        placeholder="Search articles and video guides..."
-        class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100"
-      />
-      <select
-        name="category"
-        class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100"
+      <a
+        href="/blog?postType=article{{#if filters.category}}&category={{filters.category}}{{/if}}{{#if filters.q}}&q={{filters.q}}{{/if}}"
+        class="whitespace-nowrap py-3.5 text-sm transition-colors border-b-2 -mb-px min-h-[44px] inline-flex items-center {{#if (eq filters.postType 'article')}}border-[#191919] dark:border-white text-[#191919] dark:text-white font-semibold{{else}}border-transparent text-[#6B6B6B] dark:text-slate-400 hover:text-[#191919] dark:hover:text-white{{/if}}"
       >
-        <option value="">All categories</option>
-        {{#each categories}}
-          <option value="{{this.slug}}" {{#if (eq ../filters.category this.slug)}}selected{{/if}}>{{this.name}}</option>
-        {{/each}}
-      </select>
-      <select
-        name="postType"
-        class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100"
+        Articles
+      </a>
+      <a
+        href="/blog?postType=video{{#if filters.category}}&category={{filters.category}}{{/if}}{{#if filters.q}}&q={{filters.q}}{{/if}}"
+        class="whitespace-nowrap py-3.5 text-sm transition-colors border-b-2 -mb-px min-h-[44px] inline-flex items-center {{#if (eq filters.postType 'video')}}border-[#191919] dark:border-white text-[#191919] dark:text-white font-semibold{{else}}border-transparent text-[#6B6B6B] dark:text-slate-400 hover:text-[#191919] dark:hover:text-white{{/if}}"
       >
-        <option value="">Articles &amp; videos</option>
-        <option value="article" {{#if (eq filters.postType "article")}}selected{{/if}}>Articles only</option>
-        <option value="video" {{#if (eq filters.postType "video")}}selected{{/if}}>Video vlogs only</option>
-      </select>
-      <button type="submit" class="tl-btn tl-btn-dark tl-btn-sm min-h-[44px]">
-        Filter
-      </button>
-    </div>
-  </form>
+        Video vlogs
+      </a>
+      {{#each categories}}
+        <a
+          href="/blog?category={{this.slug}}{{#if ../filters.postType}}&postType={{../filters.postType}}{{/if}}{{#if ../filters.q}}&q={{../filters.q}}{{/if}}"
+          class="whitespace-nowrap py-3.5 text-sm transition-colors border-b-2 -mb-px min-h-[44px] inline-flex items-center {{#if (eq ../filters.category this.slug)}}border-[#191919] dark:border-white text-[#191919] dark:text-white font-semibold{{else}}border-transparent text-[#6B6B6B] dark:text-slate-400 hover:text-[#191919] dark:hover:text-white{{/if}}"
+        >
+          {{this.name}}
+        </a>
+      {{/each}}
+    </nav>
 
-  <!-- Published Posts Grid -->
-  {{#if posts.length}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      {{#each posts}}
-        <article class="bg-white dark:bg-[#0f1d17] border border-[#E0DCCB] dark:border-emerald-900/70 rounded-2xl p-5 flex flex-col justify-between gap-4">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-ff-forest dark:text-ff-lime">
-                {{#if this.categoryName}}{{this.categoryName}}{{else}}General{{/if}}
-              </span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full {{#if (eq this.postType 'video')}}bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200{{else}}bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200{{/if}}">
-                {{#if (eq this.postType "video")}}Video vlog{{else}}Article{{/if}}
-              </span>
-            </div>
+    <!-- Two-Column Editorial Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-12">
 
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white leading-snug">
-              <a href="/blog/post/{{this.slug}}" class="hover:underline">
-                {{this.title}}
-              </a>
-            </h2>
-
-            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
-              {{this.summary}}
+      <!-- Left Main Story Feed -->
+      <div class="lg:col-span-8 py-4 sm:py-6">
+        {{#if filters.q}}
+          <div class="mb-4 pb-4 border-b border-[#E8E8E8] dark:border-slate-800 flex items-center justify-between gap-3">
+            <p class="text-sm text-[#6B6B6B] dark:text-slate-400">
+              Results for <strong class="text-[#191919] dark:text-white">{{filters.q}}</strong> ({{pagination.total}})
             </p>
+            <a href="/blog" class="text-xs font-semibold text-[#1A8917] dark:text-emerald-400 hover:underline">Clear search</a>
+          </div>
+        {{/if}}
+
+        {{#if posts.length}}
+          <div class="divide-y divide-[#F0F0F0] dark:divide-slate-800/80">
+            {{#each posts}}
+              <article class="py-7 first:pt-2">
+                <a href="/blog/post/{{this.slug}}" class="group block">
+                  <!-- Author & Topic Line -->
+                  <div class="flex items-center gap-2 mb-2.5 text-[13px]">
+                    <span class="w-6 h-6 rounded-full bg-emerald-800 dark:bg-emerald-700 text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0">
+                      {{this.authorInitials}}
+                    </span>
+                    <span class="font-medium text-[#191919] dark:text-slate-200">{{this.authorName}}</span>
+                    {{#if this.categoryName}}
+                      <span class="text-[#6B6B6B] dark:text-slate-500">in</span>
+                      <span class="font-medium text-[#191919] dark:text-slate-200">{{this.categoryName}}</span>
+                    {{/if}}
+                  </div>
+
+                  <!-- Story Content + Right Media Preview -->
+                  <div class="flex items-start justify-between gap-5 sm:gap-8">
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <h2 class="font-display text-xl sm:text-[23px] font-extrabold text-[#191919] dark:text-white leading-[1.22] tracking-[-0.02em] group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
+                        {{this.title}}
+                      </h2>
+                      <p class="font-serif text-[15px] sm:text-base text-[#6B6B6B] dark:text-slate-400 leading-[1.5] line-clamp-2">
+                        {{this.summary}}
+                      </p>
+                      <div class="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#6B6B6B] dark:text-slate-400">
+                        {{#if this.publishedAt}}
+                          <span>{{formatDate this.publishedAt}}</span>
+                        {{/if}}
+                        <span>{{this.readingMinutes}} min {{#if this.isVideo}}watch{{else}}read{{/if}}</span>
+                        <span>{{this.viewCount}} views</span>
+                        {{#if this.isVideo}}
+                          <span class="inline-flex items-center gap-1 text-rose-700 dark:text-rose-300 font-medium">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                            Video
+                          </span>
+                        {{/if}}
+                      </div>
+                    </div>
+
+                    <!-- Right-Aligned Clean Editorial Media Tile -->
+                    {{#if this.isVideo}}
+                      <div class="w-24 h-20 sm:w-40 sm:h-28 rounded-lg bg-[#14191F] dark:bg-slate-900 border border-slate-800/40 shrink-0 flex flex-col items-center justify-center gap-1.5 text-white">
+                        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 border border-white/25 inline-flex items-center justify-center">
+                          <svg class="w-4 h-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                        </span>
+                        <span class="text-[10px] font-medium text-white/80 tracking-wide">Watch vlog</span>
+                      </div>
+                    {{else}}
+                      <div class="hidden sm:flex w-40 h-28 rounded-lg bg-[#F5F2EA] dark:bg-slate-900/90 border border-[#E7E2D4] dark:border-slate-800 shrink-0 p-3.5 flex-col justify-between">
+                        <span class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-400 truncate">
+                          {{#if this.categoryName}}{{this.categoryName}}{{else}}Food guide{{/if}}
+                        </span>
+                        <span class="font-serif text-[13px] text-[#2B2B2B] dark:text-slate-200 leading-snug line-clamp-2">
+                          {{this.title}}
+                        </span>
+                      </div>
+                    {{/if}}
+                  </div>
+                </a>
+              </article>
+            {{/each}}
           </div>
 
-          <div class="pt-3 border-t border-slate-100 dark:border-emerald-950 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <div>
-              <span>{{this.authorName}}</span>
-              {{#if this.publishedAt}}
-                <span class="block text-[11px] font-mono">{{formatDate this.publishedAt}}</span>
-              {{/if}}
-            </div>
-            <a href="/blog/post/{{this.slug}}" class="tl-btn tl-btn-sm tl-btn-secondary shrink-0">
-              {{#if (eq this.postType "video")}}Watch{{else}}Read{{/if}}
+          <div class="pt-6 border-t border-[#E8E8E8] dark:border-slate-800">
+            {{> _pagination}}
+          </div>
+        {{else}}
+          <div class="py-16 text-center space-y-3">
+            <h2 class="font-serif text-xl font-bold text-[#191919] dark:text-white">No stories match this filter</h2>
+            <p class="text-sm text-[#6B6B6B] dark:text-slate-400 max-w-md mx-auto">
+              Try another keyword or clear your selected topic to browse the full TrueLabel Journal.
+            </p>
+            <a href="/blog" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#191919] dark:bg-white text-white dark:text-slate-900 text-sm font-medium mt-2">
+              Browse all stories
             </a>
           </div>
-        </article>
-      {{/each}}
-    </div>
+        {{/if}}
+      </div>
 
-    {{> _pagination}}
-  {{else}}
-    <div class="bg-white dark:bg-[#0f1d17] border border-[#E0DCCB] dark:border-emerald-900/70 rounded-2xl p-8 text-center space-y-2">
-      <h2 class="text-base font-bold text-slate-900 dark:text-white">No articles or videos match your filter</h2>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Try clearing your search or selecting another category.</p>
-      <a href="/blog" class="tl-btn tl-btn-sm tl-btn-secondary inline-flex mt-2">View all posts</a>
-    </div>
-  {{/if}}
+      <!-- Right Sticky Editorial Rail -->
+      <aside class="lg:col-span-4 py-6 lg:py-8 lg:pl-10 lg:border-l border-[#E8E8E8] dark:border-slate-800 space-y-8">
+        <!-- Minimal Pill Search -->
+        <form action="/blog" method="GET" class="relative">
+          {{#if filters.category}}<input type="hidden" name="category" value="{{filters.category}}">{{/if}}
+          {{#if filters.postType}}<input type="hidden" name="postType" value="{{filters.postType}}">{{/if}}
+          <label for="blog-search" class="sr-only">Search articles and videos</label>
+          <svg class="w-4 h-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input
+            id="blog-search"
+            type="text"
+            name="q"
+            value="{{filters.q}}"
+            placeholder="Search TrueLabel Journal"
+            class="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-full bg-[#F2F2F2] dark:bg-slate-900 border border-transparent focus:border-emerald-700 focus:bg-white dark:focus:bg-slate-950 text-sm text-[#191919] dark:text-slate-100 placeholder-[#6B6B6B] focus:outline-none transition-colors"
+          />
+        </form>
 
-  <p class="text-[11px] text-slate-500 dark:text-slate-400 border-t border-[#E0DCCB] dark:border-emerald-950 pt-4">
-    Educational content only: TrueLabel blog and vlog posts are informational and do not replace professional medical, dietary, or food-safety advice.
-  </p>
+        <!-- Featured Reads -->
+        {{#if featuredPicks.length}}
+          <section class="space-y-4">
+            <h2 class="text-sm font-bold text-[#191919] dark:text-white">Featured reads</h2>
+            <div class="space-y-4">
+              {{#each featuredPicks}}
+                <a href="/blog/post/{{this.slug}}" class="group flex items-start gap-3">
+                  <span class="font-display text-lg font-extrabold text-[#D4D4D4] dark:text-slate-700 leading-none pt-0.5 tabular-nums">
+                    {{this.rankLabel}}
+                  </span>
+                  <div class="space-y-1 min-w-0">
+                    <div class="text-xs text-[#6B6B6B] dark:text-slate-400">{{this.authorName}}</div>
+                    <h3 class="text-sm font-bold text-[#191919] dark:text-slate-100 leading-snug group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors line-clamp-2">
+                      {{this.title}}
+                    </h3>
+                    {{#if this.publishedAt}}
+                      <div class="text-[11px] text-[#6B6B6B] dark:text-slate-500">{{formatDate this.publishedAt}}</div>
+                    {{/if}}
+                  </div>
+                </a>
+              {{/each}}
+            </div>
+          </section>
+        {{/if}}
+
+        <!-- Topic Pills -->
+        {{#if categories.length}}
+          <section class="space-y-3">
+            <h2 class="text-sm font-bold text-[#191919] dark:text-white">Recommended topics</h2>
+            <div class="flex flex-wrap gap-2">
+              {{#each categories}}
+                <a
+                  href="/blog?category={{this.slug}}"
+                  class="min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{#if (eq ../filters.category this.slug)}}bg-[#191919] text-white dark:bg-emerald-600{{else}}bg-[#F2F2F2] dark:bg-slate-800/90 text-[#191919] dark:text-slate-200 hover:bg-[#E5E5E5] dark:hover:bg-slate-700{{/if}}"
+                >
+                  {{this.name}}
+                </a>
+              {{/each}}
+            </div>
+          </section>
+        {{/if}}
+
+        <!-- Quiet Editorial Disclaimer -->
+        <p class="pt-6 border-t border-[#E8E8E8] dark:border-slate-800 text-xs text-[#6B6B6B] dark:text-slate-400 leading-relaxed">
+          Editorial content is informational and does not replace professional medical, dietary, or official food-safety advice.
+        </p>
+      </aside>
+
+    </div>
+  </div>
 </div>

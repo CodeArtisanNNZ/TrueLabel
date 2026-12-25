@@ -1,45 +1,89 @@
-<div class="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <a href="/blog" class="tl-btn tl-btn-sm tl-btn-subtle">&larr; Back to blog</a>
-    {{#if (eq user.role "admin")}}
-      <a href="/blog/admin/{{post.id}}/edit" class="tl-btn tl-btn-sm tl-btn-secondary">Edit post</a>
-    {{/if}}
-  </div>
+<!-- Reading progress bar (Medium-style subtle indicator) -->
+<div id="tl-reading-progress" class="fixed top-0 left-0 h-[3px] bg-emerald-700 dark:bg-emerald-400 z-50 w-0 transition-[width] duration-75 pointer-events-none" aria-hidden="true"></div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- Main Article / Vlog Column -->
-    <article class="lg:col-span-8 bg-white dark:bg-[#0f1d17] border border-[#E0DCCB] dark:border-emerald-900/70 rounded-2xl p-5 sm:p-8 space-y-5">
-      <header class="space-y-3 pb-4 border-b border-slate-100 dark:border-emerald-950">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          {{#if category}}
-            <a href="/blog?category={{category.slug}}" class="font-semibold text-ff-forest dark:text-ff-lime hover:underline">
-              {{category.name}}
-            </a>
-          {{/if}}
-          <span class="font-mono text-[11px] px-2 py-0.5 rounded-full {{#if (eq post.postType 'video')}}bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200{{else}}bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200{{/if}}">
-            {{#if (eq post.postType "video")}}Video vlog{{else}}Article{{/if}}
+<div class="bg-white dark:bg-[#0d141c] border border-[#E5E2D6] dark:border-slate-800/80 rounded-2xl overflow-hidden">
+  <article class="px-5 sm:px-8 py-8 sm:py-12">
+
+    <!-- Top Back Row -->
+    <div class="max-w-[680px] mx-auto mb-8 flex flex-wrap items-center justify-between gap-3">
+      <a href="/blog" class="text-sm text-[#6B6B6B] dark:text-slate-400 hover:text-[#191919] dark:hover:text-white inline-flex items-center gap-1.5 min-h-[44px]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        TrueLabel Journal
+      </a>
+      <div class="flex items-center gap-2">
+        {{#if (eq user.role "admin")}}
+          <a href="/blog/admin/{{post.id}}/edit" class="tl-btn tl-btn-sm tl-btn-secondary rounded-full px-4">Edit story</a>
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- Story Header -->
+    <header class="max-w-[680px] mx-auto space-y-5">
+      {{#if category}}
+        <a href="/blog?category={{category.slug}}" class="inline-flex items-center px-3 py-1 rounded-full bg-[#F2F2F2] dark:bg-slate-800 text-xs font-medium text-[#191919] dark:text-slate-200 hover:bg-[#E5E5E5] dark:hover:bg-slate-700 transition-colors">
+          {{category.name}}
+        </a>
+      {{/if}}
+
+      <h1 class="font-display text-3xl sm:text-[42px] font-extrabold text-[#191919] dark:text-white tracking-[-0.025em] leading-[1.14]">
+        {{post.title}}
+      </h1>
+
+      <p class="font-serif text-lg sm:text-[21px] text-[#6B6B6B] dark:text-slate-400 leading-[1.45]">
+        {{post.summary}}
+      </p>
+
+      <!-- Medium-Style Byline Strip -->
+      <div class="pt-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-full bg-emerald-800 dark:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+            {{post.authorInitials}}
           </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold text-[#191919] dark:text-white truncate">{{post.authorName}}</span>
+              <span class="text-xs text-[#1A8917] dark:text-emerald-400 font-medium">Editorial</span>
+            </div>
+            <div class="text-xs text-[#6B6B6B] dark:text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5">
+              <span>{{post.readingMinutes}} min {{#if post.isVideo}}watch{{else}}read{{/if}}</span>
+              {{#if post.publishedAt}}
+                <span>{{formatDate post.publishedAt}}</span>
+              {{/if}}
+            </div>
+          </div>
         </div>
+      </div>
 
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-          {{post.title}}
-        </h1>
-
-        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          {{post.summary}}
-        </p>
-
-        <div class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
-          <span>By <strong class="text-slate-700 dark:text-slate-200">{{post.authorName}}</strong></span>
-          {{#if post.publishedAt}}
-            <span>Published {{formatDate post.publishedAt}}</span>
+      <!-- Hairline Action Bar -->
+      <div class="py-3 border-y border-[#E8E8E8] dark:border-slate-800 flex items-center justify-between gap-4 text-xs text-[#6B6B6B] dark:text-slate-400">
+        <div class="flex items-center gap-5">
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            {{post.viewCount}} views
+          </span>
+          {{#if post.isVideo}}
+            <span class="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-300 font-medium">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              Video vlog
+            </span>
           {{/if}}
-          <span>{{post.viewCount}} views</span>
         </div>
-      </header>
 
-      {{#if (and (eq post.postType "video") post.embedUrl)}}
-        <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-black">
+        <button
+          type="button"
+          onclick="copyStoryLink(this)"
+          class="min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-full hover:bg-[#F2F2F2] dark:hover:bg-slate-800 text-[#191919] dark:text-slate-200 font-medium transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span>Copy link</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Embedded Video Player (Wide Editorial Breakout) -->
+    {{#if (and (eq post.postType "video") post.embedUrl)}}
+      <figure class="max-w-[780px] mx-auto my-8 space-y-2">
+        <div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800">
           <iframe
             src="{{post.embedUrl}}"
             title="{{post.title}}"
@@ -49,49 +93,70 @@
             allowfullscreen
           ></iframe>
         </div>
-      {{/if}}
+        <figcaption class="text-center text-xs text-[#6B6B6B] dark:text-slate-400">
+          Embedded video guide from TrueLabel Journal
+        </figcaption>
+      </figure>
+    {{/if}}
 
-      <div class="prose-sm max-w-[75ch] text-sm leading-relaxed">
-        {{{renderedBodyHtml}}}
-      </div>
+    <!-- Distraction-Free Serif Prose -->
+    <div class="max-w-[680px] mx-auto mt-8 tl-editorial-body">
+      {{{renderedBodyHtml}}}
+    </div>
 
-      <div class="pt-4 border-t border-slate-100 dark:border-emerald-950 text-[11px] text-slate-500 dark:text-slate-400">
-        Educational notice: This content is for informational purposes only and is not medical advice. Consult a qualified healthcare professional for personal medical or allergy guidance.
-      </div>
-    </article>
+    <!-- Subtle Section Break & Notice -->
+    <div class="max-w-[680px] mx-auto mt-12 pt-6 border-t border-[#E8E8E8] dark:border-slate-800 text-xs text-[#6B6B6B] dark:text-slate-400 leading-relaxed">
+      Educational notice: This story is for informational purposes only and is not medical advice. Consult a qualified healthcare professional for personal medical, dietary, or allergy guidance.
+    </div>
 
-    <!-- Related Catalog Foods Sidebar -->
-    <aside class="lg:col-span-4 space-y-4">
-      <div class="bg-white dark:bg-[#0f1d17] border border-[#E0DCCB] dark:border-emerald-900/70 rounded-2xl p-5 space-y-3">
-        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Related catalog foods</h2>
-        {{#if relatedFoods.length}}
-          <div class="space-y-2.5">
-            {{#each relatedFoods}}
-              <a
-                href="/catalog/product/{{this.id}}"
-                class="block p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-ff-forest dark:hover:border-emerald-600 transition-colors"
-              >
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-slate-900 dark:text-white truncate">{{this.name}}</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">{{this.brand}} &bull; {{this.category}}</div>
-                  </div>
-                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 shrink-0">
-                    {{this.qualityScore}}/100
-                  </span>
-                </div>
-              </a>
-            {{/each}}
-          </div>
-        {{else}}
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            No specific catalog products linked to this post.
-          </p>
-        {{/if}}
-        <a href="/catalog" class="tl-btn tl-btn-sm tl-btn-secondary w-full mt-2">
-          Explore full food catalog
-        </a>
-      </div>
-    </aside>
-  </div>
+    <!-- Related Catalog Foods Shelf (Below Prose, Never Cramping the Reader) -->
+    {{#if relatedFoods.length}}
+      <section class="max-w-[780px] mx-auto mt-12 pt-10 border-t border-[#E8E8E8] dark:border-slate-800 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display text-xl font-bold text-[#191919] dark:text-white">Mentioned in this story</h2>
+          <a href="/catalog" class="text-sm font-medium text-[#1A8917] dark:text-emerald-400 hover:underline">Explore catalog</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {{#each relatedFoods}}
+            <a
+              href="/catalog/product/{{this.id}}"
+              class="group block py-3.5 px-4 rounded-xl bg-[#F8F7F3] dark:bg-slate-900 border border-[#E7E2D4] dark:border-slate-800 hover:border-emerald-700 dark:hover:border-emerald-500 transition-colors"
+            >
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <span class="text-sm font-bold text-[#191919] dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-300 line-clamp-2">{{this.name}}</span>
+                <span class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300 shrink-0">{{this.qualityScore}}/100</span>
+              </div>
+              <div class="text-xs text-[#6B6B6B] dark:text-slate-400 truncate">{{this.brand}}</div>
+              <div class="text-[11px] text-[#6B6B6B] dark:text-slate-500 truncate mt-0.5">{{this.category}}</div>
+            </a>
+          {{/each}}
+        </div>
+      </section>
+    {{/if}}
+  </article>
 </div>
+
+<script>
+  (function() {
+    var bar = document.getElementById('tl-reading-progress');
+    if (bar) {
+      window.addEventListener('scroll', function() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - window.innerHeight;
+        var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct + '%';
+      }, { passive: true });
+    }
+  })();
+
+  function copyStoryLink(btn) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(window.location.href).then(function() {
+      var label = btn.querySelector('span');
+      if (!label) return;
+      var orig = label.textContent;
+      label.textContent = 'Copied';
+      setTimeout(function() { label.textContent = orig; }, 1600);
+    });
+  }
+</script>

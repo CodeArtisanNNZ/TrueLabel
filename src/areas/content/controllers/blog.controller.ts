@@ -41,13 +41,30 @@ export class BlogController {
       this.blogService.listCategories(),
     ]);
 
+    const decoratedPosts = (posts.items || []).map((post) => ({
+      ...post,
+      isVideo: post.postType === 'video',
+      authorInitials: this.computeInitials(post.authorName),
+      readingMinutes: this.estimateReadingMinutes(
+        post.summary || '',
+        post.postType === 'video',
+        true,
+      ),
+    }));
+
+    const featuredPicks = decoratedPosts.slice(0, 3).map((post, idx) => ({
+      ...post,
+      rankLabel: String(idx + 1).padStart(2, '0'),
+    }));
+
     const startItem = posts.total === 0 ? 0 : (posts.page - 1) * posts.limit + 1;
     const endItem = Math.min(posts.total, posts.page * posts.limit);
 
     return {
       title: 'Health & Food Blog — TrueLabel',
       activeNav: 'blog',
-      posts: posts.items,
+      posts: decoratedPosts,
+      featuredPicks,
       categories,
       filters: {
         q: query.q || '',
@@ -72,15 +89,51 @@ export class BlogController {
   @Render('areas/content/views/article')
   async detail(@Param('slug') slug: string, @Req() req: Request) {
     const detail = await this.blogService.getPublishedPostBySlug(slug);
+    const readingMinutes = this.estimateReadingMinutes(
+      `${detail.post.summary || ''} ${detail.post.body || ''}`,
+      detail.post.postType === 'video',
+    );
     return {
       title: `${detail.post.title} — TrueLabel Blog`,
       activeNav: 'blog',
-      post: detail.post,
+      post: {
+        ...detail.post,
+        isVideo: detail.post.postType === 'video',
+        authorInitials: this.computeInitials(detail.post.authorName),
+        readingMinutes,
+      },
       renderedBodyHtml: detail.renderedBodyHtml,
       relatedFoods: detail.relatedFoods,
       category: detail.category,
       user: req.session?.user || null,
     };
+  }
+
+  private computeInitials(name?: string | null): string {
+    const parts = String(name || 'TrueLabel')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (parts.length === 0) return 'TL';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  private estimateReadingMinutes(
+    text: string,
+    isVideo: boolean,
+    isSummaryOnly: boolean = false,
+  ): number {
+    if (isSummaryOnly) {
+      return isVideo ? 4 : 3;
+    }
+    const words = String(text || '')
+      .replace(/<[^>]+>/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+    const base = Math.max(2, Math.ceil(words / 210));
+    return isVideo ? Math.max(3, base) : base;
   }
 
   /**
