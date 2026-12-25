@@ -1,7 +1,7 @@
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
   <!-- Header -->
   <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-7 space-y-2">
-    <a href="/diet/plans/{{plan.id}}?day={{currentItem.dayOfWeek}}" class="tl-btn tl-btn-sm tl-btn-subtle">
+    <a href="{{#if backUrl}}{{backUrl}}{{else}}/diet/plans/{{plan.id}}?day={{currentItem.dayOfWeek}}{{/if}}" class="tl-btn tl-btn-sm tl-btn-subtle">
       &larr; Back to Day {{currentItem.dayOfWeek}}
     </a>
     <h1 class="text-2xl font-black text-slate-950 dark:text-white tracking-tight">
@@ -30,7 +30,8 @@
           </div>
 
           <form method="POST" action="/diet/plans/{{../plan.id}}/items/{{../currentItem.id}}/swap" class="shrink-0">
-            <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+            <input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
+            {{#if ../returnTo}}<input type="hidden" name="returnTo" value="{{../returnTo}}">{{/if}}
             <input type="hidden" name="newProductId" value="{{this.product.id}}">
             <button
               type="submit"
@@ -47,12 +48,12 @@
       <nav aria-label="Swap candidates pagination" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
         <span class="text-xs text-slate-500">Page {{page}} of {{totalPages}}</span>
         <div class="flex items-center gap-2">
-          {{#if hasPrevPage}}
-            <a href="/diet/plans/{{plan.id}}/items/{{currentItem.id}}/swap?page={{subtract page 1}}" class="min-h-[44px] inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Previous</a>
-          {{/if}}
-          {{#if hasNextPage}}
-            <a href="/diet/plans/{{plan.id}}/items/{{currentItem.id}}/swap?page={{add page 1}}" class="min-h-[44px] inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Next</a>
-          {{/if}}
+            {{#if hasPrevPage}}
+              <a href="/diet/plans/{{plan.id}}/items/{{currentItem.id}}/swap?page={{subtract page 1}}{{#if returnTo}}&from={{returnTo}}{{/if}}" class="min-h-[44px] inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Previous</a>
+            {{/if}}
+            {{#if hasNextPage}}
+              <a href="/diet/plans/{{plan.id}}/items/{{currentItem.id}}/swap?page={{add page 1}}{{#if returnTo}}&from={{returnTo}}{{/if}}" class="min-h-[44px] inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Next</a>
+            {{/if}}
         </div>
       </nav>
     {{/if}}
