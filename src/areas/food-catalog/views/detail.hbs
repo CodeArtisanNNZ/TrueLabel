@@ -835,7 +835,6 @@
           <input
             type="range"
             data-serving-slider
-            data-a90-cursor="scale"
             min="10"
             max="250"
             step="5"
@@ -1159,25 +1158,6 @@
           </div>
         </div>
 
-        <!-- Cryptographic Batch Imprint Visual Seal (A90 144px Imprint Canvas) -->
-        <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Cryptographic Batch Seal</div>
-            <div class="text-xs font-semibold text-slate-700 dark:text-slate-300">Lot Verification Hash: <code class="font-mono text-[11px]">{{product.barcode}}</code></div>
-            <div class="text-[10px] text-slate-400 dark:text-slate-500">Deterministic 12x12 visual verification matrix</div>
-          </div>
-          <canvas
-            class="batch-imprint-canvas shrink-0"
-            data-batch-imprint
-            data-a90-reticle
-            data-batch-code="{{product.barcode}}"
-            data-pixel-size="4"
-            width="48"
-            height="48"
-            title="Deterministic Cryptographic Batch Hash"
-          ></canvas>
-        </div>
-
         <!-- Standard Informational Disclaimer (Proposal / PROJECT_RULES §5.3) -->
         <p class="pt-3 border-t border-slate-100 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
           Informational notice: TrueLabel's rule-based ingredient breakdown and quality scores are provided for consumer education and transparency only. Always verify the physical product packaging before consumption, especially for severe allergies or medical conditions.
@@ -1340,4 +1320,3 @@
 <!-- Product-Dossier-Only Interactive Scripts (Deferred) -->
 <script src="/js/truelabel-ingredient-inspector.js{{#if assetVersion}}?v={{assetVersion}}{{/if}}" defer></script>
 <script src="/js/truelabel-serving-scaler.js{{#if assetVersion}}?v={{assetVersion}}{{/if}}" defer></script>
-<script src="/js/truelabel-batch-imprint.js{{#if assetVersion}}?v={{assetVersion}}{{/if}}" defer></script>
