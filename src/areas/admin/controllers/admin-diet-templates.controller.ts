@@ -85,8 +85,8 @@ export class AdminDietTemplatesController {
           : {}),
         ...(query.q ? { q: query.q } : {}),
       }).toString(),
-      success: success ? decodeURIComponent(success) : null,
-      error: error ? decodeURIComponent(error) : null,
+      success: success || null,
+      error: error || null,
     };
   }
 

@@ -102,4 +102,18 @@ describe('RecoveryDietController (Unit Tests - N3)', () => {
     expect(vm.visibleDays).toHaveLength(1);
     expect(vm.visibleDays[0].items[0].slotLabel).toBe('Lunch');
   });
+
+  it('passes query success/error strings containing % without throwing URIError', async () => {
+    const req: any = { session: { user: { id: 5, role: 'consumer' } } };
+    const vm = await controller.getRecoveryPlanDetail(
+      10,
+      req,
+      '1',
+      'Updated meal log. Plan adherence: 25%.',
+      'Target outside ±15%.',
+    );
+
+    expect(vm.success).toBe('Updated meal log. Plan adherence: 25%.');
+    expect(vm.error).toBe('Target outside ±15%.');
+  });
 });

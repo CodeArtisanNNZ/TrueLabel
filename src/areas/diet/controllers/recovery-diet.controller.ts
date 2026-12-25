@@ -77,8 +77,8 @@ export class RecoveryDietController {
       totalPages: plansPage.totalPages,
       hasNextPage: plansPage.hasNextPage,
       hasPrevPage: plansPage.hasPrevPage,
-      error: error ? decodeURIComponent(error) : null,
-      success: success ? decodeURIComponent(success) : null,
+      error: error || null,
+      success: success || null,
     };
   }
 
@@ -177,8 +177,8 @@ export class RecoveryDietController {
         : dayBuckets.filter((b) => b.dayNum === activeDay),
       activeDay,
       showAllDays,
-      success: success ? decodeURIComponent(success) : null,
-      error: error ? decodeURIComponent(error) : null,
+      success: success || null,
+      error: error || null,
     };
   }
 }

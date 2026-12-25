@@ -80,8 +80,8 @@ export class DietPlanController {
       hasNextPage: plansPage.hasNextPage,
       hasPrevPage: plansPage.hasPrevPage,
       selectedStatus: query.status || 'all',
-      error: error ? decodeURIComponent(error) : null,
-      success: success ? decodeURIComponent(success) : null,
+      error: error || null,
+      success: success || null,
     };
   }
 
@@ -164,8 +164,8 @@ export class DietPlanController {
       visibleDays,
       activeDay,
       showAllDays,
-      success: success ? decodeURIComponent(success) : null,
-      error: error ? decodeURIComponent(error) : null,
+      success: success || null,
+      error: error || null,
     };
   }
 
@@ -208,7 +208,7 @@ export class DietPlanController {
       totalPages: data.totalPages,
       hasNextPage: data.hasNextPage,
       hasPrevPage: data.hasPrevPage,
-      error: error ? decodeURIComponent(error) : null,
+      error: error || null,
     };
   }
 
