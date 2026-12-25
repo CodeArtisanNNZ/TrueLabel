@@ -895,8 +895,11 @@ export class SeedService {
       if (!existing) {
         await this.dietTemplateRepo.save(this.dietTemplateRepo.create(tmpl));
       } else {
+        existing.templateType = tmpl.templateType;
         existing.name = tmpl.name;
         existing.goalType = tmpl.goalType;
+        existing.targetCondition = tmpl.targetCondition ?? null;
+        existing.durationDays = tmpl.durationDays ?? null;
         existing.description = tmpl.description;
         existing.calorieAdjustment = tmpl.calorieAdjustment;
         existing.proteinPct = tmpl.proteinPct;
@@ -909,7 +912,7 @@ export class SeedService {
         await this.dietTemplateRepo.save(existing);
       }
     }
-    this.logger.log(`Synchronized ${SEED_DIET_TEMPLATES.length} N4 diet plan templates.`);
+    this.logger.log(`Synchronized ${SEED_DIET_TEMPLATES.length} N4/N3 diet plan templates.`);
   }
 
   /**

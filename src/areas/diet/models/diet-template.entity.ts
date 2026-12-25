@@ -10,6 +10,12 @@ import {
 
 export type DietTemplateType = 'overall_weekly' | 'recovery';
 export type DietGoalType = 'weight_loss' | 'maintenance' | 'muscle_gain';
+export type RecoveryConditionType =
+  | 'sodium_overload'
+  | 'sugar_overload'
+  | 'saturated_fat_overload'
+  | 'calorie_overload'
+  | 'general_reset';
 
 @Entity('diet_templates')
 export class DietTemplate {
@@ -28,6 +34,12 @@ export class DietTemplate {
 
   @Column({ type: 'varchar', length: 30, default: 'maintenance' })
   goalType: DietGoalType;
+
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  targetCondition?: RecoveryConditionType | null;
+
+  @Column({ type: 'int', nullable: true })
+  durationDays?: number | null;
 
   @Column({ type: 'text' })
   description: string;
@@ -52,6 +64,12 @@ export class DietTemplate {
 
   @Column({ type: 'varchar', length: 50, nullable: true })
   reviewedByRole: string | null;
+
+  @Column({ type: 'int', nullable: true })
+  reviewedByUserId?: number | null;
+
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  reviewedAt?: string | null;
 
   @Column({ default: true })
   isActive: boolean;

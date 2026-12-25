@@ -1,0 +1,255 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+  <!-- Header -->
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="space-y-1.5 max-w-2xl">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        {{#if canManageTemplates}}
+          <a href="/dashboard/admin" class="tl-btn tl-btn-xs tl-btn-secondary">Admin console</a>
+        {{else}}
+          <a href="/dashboard/inspector" class="tl-btn tl-btn-xs tl-btn-secondary">Inspector docket</a>
+        {{/if}}
+        <span>/</span>
+        <span class="font-semibold text-slate-700 dark:text-slate-200">Diet templates</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        Diet templates &amp; nutrition review queue
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        Manage sourced templates for weekly diet plans and 1–3 day recovery plans. Only approved, active templates are cited and used when generating consumer plans.
+      </p>
+    </div>
+
+    {{#if canManageTemplates}}
+      <button
+        type="button"
+        onclick="document.getElementById('new-template-panel').classList.toggle('hidden')"
+        class="tl-btn tl-btn-primary self-start lg:self-center shrink-0"
+      >
+        New diet template
+      </button>
+    {{/if}}
+  </div>
+
+  {{#if success}}
+    <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 font-medium">
+      {{success}}
+    </div>
+  {{/if}}
+  {{#if error}}
+    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm text-rose-900 dark:text-rose-200 font-medium">
+      {{error}}
+    </div>
+  {{/if}}
+
+  <!-- Compact telemetry strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+    <div class="p-4">
+      <span class="text-xs text-slate-500 dark:text-slate-400 block">Approved templates</span>
+      <span class="text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5 block">{{stats.approved}}</span>
+    </div>
+    <div class="p-4">
+      <span class="text-xs text-slate-500 dark:text-slate-400 block">Pending review</span>
+      <span class="text-2xl font-black text-amber-700 dark:text-amber-400 mt-0.5 block">{{stats.pending}}</span>
+    </div>
+    <div class="p-4">
+      <span class="text-xs text-slate-500 dark:text-slate-400 block">Recovery presets</span>
+      <span class="text-2xl font-black text-slate-900 dark:text-white mt-0.5 block">{{stats.recovery}}</span>
+    </div>
+    <div class="p-4">
+      <span class="text-xs text-slate-500 dark:text-slate-400 block">Weekly presets</span>
+      <span class="text-2xl font-black text-slate-900 dark:text-white mt-0.5 block">{{stats.overallWeekly}}</span>
+    </div>
+  </div>
+
+  {{#if canManageTemplates}}
+    <!-- Admin creation form -->
+    <section id="new-template-panel" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1">Create diet template</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+        New templates start in pending status until reviewed and approved. Macronutrient percentages must sum to 100%.
+      </p>
+      <form method="POST" action="/admin/diet-templates/create" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+        <div>
+          <label for="tpl-key" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Template key</label>
+          <input id="tpl-key" name="templateKey" required placeholder="e.g. recovery_hydration_mild" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+
+        <div>
+          <label for="tpl-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Display name</label>
+          <input id="tpl-name" name="name" required placeholder="Low-Sodium Hydration Reset" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+
+        <div>
+          <label for="tpl-type" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Template type</label>
+          <select id="tpl-type" name="templateType" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+            <option value="recovery">Recovery (1–3 days)</option>
+            <option value="overall_weekly">Overall weekly (7 days)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tpl-goal" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Goal profile</label>
+          <select id="tpl-goal" name="goalType" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+            <option value="maintenance">Maintenance</option>
+            <option value="weight_loss">Weight loss</option>
+            <option value="muscle_gain">Muscle gain</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tpl-condition" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Recovery trigger (if recovery)</label>
+          <select id="tpl-condition" name="targetCondition" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+            <option value="">None (weekly plan)</option>
+            <option value="sodium_overload">High sodium</option>
+            <option value="sugar_overload">High sugar</option>
+            <option value="saturated_fat_overload">High saturated fat</option>
+            <option value="calorie_overload">Calorie excess</option>
+            <option value="general_reset">General nutrient reset</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tpl-days" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Duration (days)</label>
+          <input id="tpl-days" name="durationDays" type="number" min="1" max="7" value="2" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+
+        <div>
+          <label for="tpl-adj" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Calorie offset (kcal)</label>
+          <input id="tpl-adj" name="calorieAdjustment" type="number" min="-1000" max="1000" value="0" required class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="tpl-prot" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Protein %</label>
+            <input id="tpl-prot" name="proteinPct" type="number" min="10" max="60" value="25" required class="w-full min-h-[44px] px-2.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label for="tpl-carbs" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Carbs %</label>
+            <input id="tpl-carbs" name="carbsPct" type="number" min="10" max="75" value="50" required class="w-full min-h-[44px] px-2.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label for="tpl-fat" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Fat %</label>
+            <input id="tpl-fat" name="fatPct" type="number" min="10" max="60" value="25" required class="w-full min-h-[44px] px-2.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+          </div>
+        </div>
+
+        <div>
+          <label for="tpl-cite" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Source citation</label>
+          <input id="tpl-cite" name="sourceCitation" required placeholder="WHO / Dietary Guidelines reference" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+
+        <div class="md:col-span-2 lg:col-span-3">
+          <label for="tpl-desc" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Clinical guidance summary</label>
+          <textarea id="tpl-desc" name="description" rows="2" required placeholder="Describe the nutritional rationale and safe application boundaries." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"></textarea>
+        </div>
+
+        <div class="md:col-span-2 lg:col-span-3 flex flex-wrap gap-2">
+          <button type="submit" class="tl-btn tl-btn-primary">Save template for review</button>
+          <button type="button" onclick="document.getElementById('new-template-panel').classList.add('hidden')" class="tl-btn tl-btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
+  {{/if}}
+
+  <!-- Filters + Docket -->
+  <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <form method="GET" action="/admin/diet-templates" class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+      <input
+        type="text"
+        name="q"
+        value="{{currentFilter.q}}"
+        placeholder="Search name, key, or citation"
+        class="flex-1 min-w-[200px] min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+      >
+      <select name="templateType" class="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        <option value="all" {{#if (eq currentFilter.templateType 'all')}}selected{{/if}}>All types</option>
+        <option value="recovery" {{#if (eq currentFilter.templateType 'recovery')}}selected{{/if}}>Recovery plans</option>
+        <option value="overall_weekly" {{#if (eq currentFilter.templateType 'overall_weekly')}}selected{{/if}}>Weekly plans</option>
+      </select>
+      <select name="reviewStatus" class="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        <option value="all" {{#if (eq currentFilter.reviewStatus 'all')}}selected{{/if}}>All review statuses</option>
+        <option value="approved" {{#if (eq currentFilter.reviewStatus 'approved')}}selected{{/if}}>Approved</option>
+        <option value="pending" {{#if (eq currentFilter.reviewStatus 'pending')}}selected{{/if}}>Pending review</option>
+      </select>
+      <button type="submit" class="tl-btn tl-btn-secondary">Filter</button>
+    </form>
+
+    {{#if templates.length}}
+      <!-- Responsive list -->
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        {{#each templates}}
+          <article class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-1.5 min-w-0 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">{{this.name}}</h3>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold border {{#if this.isRecovery}}bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800{{else}}bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700{{/if}}">
+                  {{#if this.isRecovery}}Recovery ({{#if this.durationDays}}{{this.durationDays}}d{{else}}2d{{/if}}){{else}}Weekly (7d){{/if}}
+                </span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold border {{#if this.isApproved}}bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800{{else}}bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800{{/if}}">
+                  {{#if this.isApproved}}Approved{{else}}Pending review{{/if}}
+                </span>
+                {{#unless this.isActive}}
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">Paused</span>
+                {{/unless}}
+              </div>
+
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{{this.description}}</p>
+
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Key: <code class="text-slate-700 dark:text-slate-200">{{this.templateKey}}</code></span>
+                <span>Trigger: <strong class="text-slate-700 dark:text-slate-200">{{this.conditionLabel}}</strong></span>
+                <span>Macros: {{this.proteinPct}}% P / {{this.carbsPct}}% C / {{this.fatPct}}% F</span>
+                <span>Offset: {{this.calorieAdjustment}} kcal</span>
+              </div>
+
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                Source: <span class="text-slate-700 dark:text-slate-200">{{this.sourceCitation}}</span>
+                {{#if this.reviewedByRole}}
+                  ({{this.reviewedByRole}})
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              {{#if ../canReviewTemplates}}
+                <form method="POST" action="/admin/diet-templates/{{this.id}}/review" class="inline">
+                  <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                  <input type="hidden" name="reviewStatus" value="{{#if this.isApproved}}pending{{else}}approved{{/if}}">
+                  <button type="submit" class="tl-btn tl-btn-sm {{#if this.isApproved}}tl-btn-secondary{{else}}tl-btn-primary{{/if}}">
+                    {{#if this.isApproved}}Return to pending{{else}}Approve template{{/if}}
+                  </button>
+                </form>
+              {{/if}}
+
+              {{#if ../canManageTemplates}}
+                <form method="POST" action="/admin/diet-templates/{{this.id}}/toggle" class="inline">
+                  <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                  <button type="submit" class="tl-btn tl-btn-sm tl-btn-subtle">
+                    {{#if this.isActive}}Pause{{else}}Activate{{/if}}
+                  </button>
+                </form>
+              {{/if}}
+            </div>
+          </article>
+        {{/each}}
+      </div>
+
+      {{#if (gt totalPages 1)}}
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+          {{> _pagination baseUrl="/admin/diet-templates?" itemName="diet templates"}}
+        </div>
+      {{/if}}
+    {{else}}
+      <div class="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+        No diet templates match your current filter. Adjust filters or create a new template.
+      </div>
+    {{/if}}
+  </section>
+
+  <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+    Diet templates provide informational dietary planning structures derived from cited public nutrition guidance and are not medical prescriptions.
+  </div>
+</div>
