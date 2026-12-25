@@ -44,21 +44,48 @@
   <!-- Main Body Content -->
   <main class="flex-grow container mx-auto px-3 sm:px-4 py-6 sm:py-8 pb-28 sm:pb-12 max-w-7xl">
     {{#if success}}
-      <div role="status" class="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-2.5">
+      <div role="status" data-flash-banner="success" class="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm transition-opacity duration-300">
+        <div class="flex items-center gap-2.5 min-w-0">
           <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
           <span class="font-semibold">{{success}}</span>
         </div>
+        <button type="button" aria-label="Dismiss notification" onclick="this.closest('[data-flash-banner]').remove()" class="p-1.5 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 shrink-0 min-w-[32px] min-h-[32px] inline-flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
     {{/if}}
 
     {{#if error}}
-      <div role="alert" class="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs sm:text-sm flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-2.5">
+      <div role="alert" data-flash-banner="error" class="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm transition-opacity duration-300">
+        <div class="flex items-center gap-2.5 min-w-0">
           <svg class="w-5 h-5 text-rose-600 dark:text-rose-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
           <span class="font-semibold">{{error}}</span>
         </div>
+        <button type="button" aria-label="Dismiss error" onclick="this.closest('[data-flash-banner]').remove()" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-300 shrink-0 min-w-[32px] min-h-[32px] inline-flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
+    {{/if}}
+
+    {{#if (or success error)}}
+      <script>
+        (function() {
+          try {
+            var url = new URL(window.location.href);
+            if (url.searchParams.has('success') || url.searchParams.has('error')) {
+              url.searchParams.delete('success');
+              url.searchParams.delete('error');
+              window.history.replaceState({}, '', url.toString());
+            }
+          } catch (e) {}
+          document.querySelectorAll('[data-flash-banner="success"]').forEach(function(el) {
+            setTimeout(function() {
+              el.style.opacity = '0';
+              setTimeout(function() { el.remove(); }, 300);
+            }, 4000);
+          });
+        })();
+      </script>
     {{/if}}
 
     {{{body}}}
