@@ -11,6 +11,9 @@ import { PersonalFoodModule } from '../personal-food/personal-food.module';
 import { DietGeneratorEngine } from './services/diet-generator.engine';
 import { DietPlanService } from './services/diet-plan.service';
 import { DietPlanController } from './controllers/diet-plan.controller';
+import { RecoveryDietEngine } from './services/recovery-diet.engine';
+import { RecoveryDietService } from './services/recovery-diet.service';
+import { RecoveryDietController } from './controllers/recovery-diet.controller';
 
 @Module({
   imports: [
@@ -24,8 +27,18 @@ import { DietPlanController } from './controllers/diet-plan.controller';
     ]),
     PersonalFoodModule,
   ],
-  controllers: [DietPlanController],
-  providers: [DietGeneratorEngine, DietPlanService],
-  exports: [DietGeneratorEngine, DietPlanService],
+  controllers: [DietPlanController, RecoveryDietController],
+  providers: [
+    DietGeneratorEngine,
+    DietPlanService,
+    RecoveryDietEngine,
+    RecoveryDietService,
+  ],
+  exports: [
+    DietGeneratorEngine,
+    DietPlanService,
+    RecoveryDietEngine,
+    RecoveryDietService,
+  ],
 })
 export class DietModule {}

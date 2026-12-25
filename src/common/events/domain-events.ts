@@ -10,6 +10,7 @@ export const DOMAIN_EVENTS = {
   REPORT_CHANGED: 'truelabel.report.changed',
   PREFERENCE_CHANGED: 'truelabel.preference.changed',
   RECALL_CHANGED: 'truelabel.recall.changed',
+  HARMFUL_INTAKE_ALERT_CREATED: 'truelabel.intake.harmful_alert',
 } as const;
 
 export interface ProductChangedEvent {
@@ -64,4 +65,26 @@ export interface RecallChangedEvent {
 
 export interface PreferenceChangedEvent {
   userId: number;
+}
+
+/**
+ * Emitted by future Feature N2 (Harmful-Intake Detection) when a logged food triggers an alert.
+ * Listeners: RecoveryDietService (N3) triages nutrient overloads vs. urgent medical-help cases.
+ */
+export interface HarmfulIntakeAlertEvent {
+  alertId?: number | string;
+  userId: number;
+  triggerType:
+    | 'nutrient_overload'
+    | 'allergen_reaction'
+    | 'recall_contamination'
+    | 'expired_or_flagged_batch';
+  nutrientCondition?:
+    | 'sodium_overload'
+    | 'sugar_overload'
+    | 'saturated_fat_overload'
+    | 'calorie_overload'
+    | 'general_reset';
+  productName?: string;
+  summary: string;
 }
