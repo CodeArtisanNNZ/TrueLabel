@@ -12,6 +12,12 @@ import { DietGoalType, DietTemplateType } from './diet-template.entity';
 import { DietPlanItem } from './diet-plan-item.entity';
 
 export type DietPlanStatus = 'active' | 'archived';
+export type DietTriggerType =
+  | 'weekly_goal'
+  | 'nutrient_overload'
+  | 'allergen_reaction'
+  | 'recall_contamination'
+  | 'expired_or_flagged_batch';
 
 @Entity('diet_plans')
 export class DietPlan {
@@ -30,6 +36,24 @@ export class DietPlan {
 
   @Column({ type: 'varchar', length: 30, default: 'maintenance' })
   goal: DietGoalType;
+
+  @Column({ type: 'int', default: 7 })
+  durationDays?: number;
+
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  triggerType?: DietTriggerType | null;
+
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  triggerAlertRef?: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  triggerSummary?: string | null;
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  templateNameSnapshot?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  templateCitationSnapshot?: string | null;
 
   @Column({ type: 'int' })
   bmr: number;

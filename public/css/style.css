@@ -947,7 +947,7 @@ html.dark .nutrition-waterfall-track {
   border-radius: 9999px;
   background: #e2e8f0;
   outline: none;
-  cursor: var(--a90-cursor-scale, pointer);
+  cursor: pointer;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
   transition: background 0.15s ease;
   touch-action: pan-y;
@@ -967,7 +967,7 @@ html.dark .serving-slider {
   border-radius: 50%;
   background: #ffffff;
   border: 3.5px solid #059669;
-  cursor: var(--a90-cursor-scale, grab);
+  cursor: grab;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(16, 185, 129, 0.15);
   transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.12s ease,
@@ -977,7 +977,7 @@ html.dark .serving-slider {
 .serving-slider::-webkit-slider-thumb:hover {
   transform: scale(1.18);
   border-color: #047857;
-  cursor: var(--a90-cursor-scale, grab);
+  cursor: grab;
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35), 0 0 0 4px rgba(16, 185, 129, 0.25);
 }
 
@@ -985,7 +985,7 @@ html.dark .serving-slider {
 .serving-slider::-webkit-slider-thumb:active {
   transform: scale(1.25);
   border-color: #047857;
-  cursor: var(--a90-cursor-scale, grabbing);
+  cursor: grabbing;
   box-shadow: 0 2px 6px rgba(5, 150, 105, 0.5), 0 0 0 6px rgba(16, 185, 129, 0.3);
 }
 
@@ -996,7 +996,7 @@ html.dark .serving-slider {
   border-radius: 50%;
   background: #ffffff;
   border: 3.5px solid #059669;
-  cursor: var(--a90-cursor-scale, grab);
+  cursor: grab;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(16, 185, 129, 0.15);
   transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.12s ease,
@@ -1006,13 +1006,13 @@ html.dark .serving-slider {
 .serving-slider::-moz-range-thumb:hover {
   transform: scale(1.18);
   border-color: #047857;
-  cursor: var(--a90-cursor-scale, grab);
+  cursor: grab;
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35), 0 0 0 4px rgba(16, 185, 129, 0.25);
 }
 
 .serving-slider:active::-moz-range-thumb {
   transform: scale(1.25);
-  cursor: var(--a90-cursor-scale, grabbing);
+  cursor: grabbing;
   box-shadow: 0 2px 6px rgba(5, 150, 105, 0.5), 0 0 0 6px rgba(16, 185, 129, 0.3);
 }
 
@@ -1028,7 +1028,7 @@ html.dark .serving-slider::-moz-range-thumb {
 
 /* Preset buttons */
 .serving-preset-btn {
-  cursor: var(--a90-cursor-scale, pointer);
+  cursor: pointer;
   user-select: none;
 }
 
@@ -1074,17 +1074,98 @@ html.dark .cert-seal-badge {
   box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Cryptographic Batch Visual Imprint (A90 144px Imprint Canvas) */
-.batch-imprint-canvas {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  border: 1px solid rgba(11, 11, 12, 0.2);
-  border-radius: 6px;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+/* Medium-Style Editorial Reader Typography (Feature N6 Blog) */
+.tl-editorial-body {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, Cambria, "Times New Roman", serif;
+  font-size: 1.1875rem;
+  line-height: 1.75;
+  color: #242424;
+  letter-spacing: -0.003em;
 }
 
-html.dark .batch-imprint-canvas {
-  border-color: rgba(255, 255, 255, 0.15);
+html.dark .tl-editorial-body {
+  color: #e2e8f0;
+}
+
+.tl-editorial-body p {
+  margin-bottom: 1.55em;
+}
+
+.tl-editorial-body h2 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #191919;
+  margin-top: 2em;
+  margin-bottom: 0.65em;
+}
+
+html.dark .tl-editorial-body h2 {
+  color: #f8fafc;
+}
+
+.tl-editorial-body h3 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #191919;
+  margin-top: 1.6em;
+  margin-bottom: 0.5em;
+}
+
+html.dark .tl-editorial-body h3 {
+  color: #f1f5f9;
+}
+
+.tl-editorial-body ul,
+.tl-editorial-body ol {
+  margin: 0 0 1.55em 1.4em;
+  padding-left: 0.35em;
+}
+
+.tl-editorial-body ul {
+  list-style-type: disc;
+}
+
+.tl-editorial-body ol {
+  list-style-type: decimal;
+}
+
+.tl-editorial-body li {
+  margin-bottom: 0.55em;
+}
+
+.tl-editorial-body blockquote {
+  border-left: 3px solid #191919;
+  padding: 0.25em 0 0.25em 1.25em;
+  margin: 1.8em 0;
+  font-style: italic;
+  color: #4a4a4a;
+}
+
+html.dark .tl-editorial-body blockquote {
+  border-left-color: #34d399;
+  color: #cbd5e1;
+}
+
+.tl-editorial-body a {
+  color: #047857;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html.dark .tl-editorial-body a {
+  color: #34d399;
+}
+
+@media (max-width: 640px) {
+  .tl-editorial-body {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
 }
 
 /* Accessibility: Respect Reduced Motion Preferences */

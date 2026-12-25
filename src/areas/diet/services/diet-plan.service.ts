@@ -99,47 +99,61 @@ export class DietPlanService {
     userId: number,
     query: QueryDietPlansDto = {},
   ): Promise<PaginatedDietPlansResult> {
-    const page = Math.max(1, Number(query.page) || 1);
+    const requestedPage = Math.max(1, Number(query.page) || 1);
     const limit = Math.min(20, Math.max(1, Number(query.limit) || 6));
     const where: any = { userId };
     if (query.status && query.status !== 'all') {
       where.status = query.status as DietPlanStatus;
     }
 
-    const [items, total] = await this.planRepo.findAndCount({
+    const selectFields: Array<keyof DietPlan> = [
+      'id',
+      'userId',
+      'templateId',
+      'planType',
+      'goal',
+      'bmr',
+      'tdee',
+      'targetCalories',
+      'targetProteinGrams',
+      'targetCarbsGrams',
+      'targetFatGrams',
+      'startDate',
+      'endDate',
+      'status',
+      'adherencePercentage',
+      'createdAt',
+    ];
+
+    let [items, total] = await this.planRepo.findAndCount({
       where,
-      select: [
-        'id',
-        'userId',
-        'templateId',
-        'planType',
-        'goal',
-        'bmr',
-        'tdee',
-        'targetCalories',
-        'targetProteinGrams',
-        'targetCarbsGrams',
-        'targetFatGrams',
-        'startDate',
-        'endDate',
-        'status',
-        'adherencePercentage',
-        'createdAt',
-      ],
+      select: selectFields,
       order: { createdAt: 'DESC', id: 'DESC' },
-      skip: (page - 1) * limit,
+      skip: (requestedPage - 1) * limit,
       take: limit,
     });
 
     const totalPages = Math.max(1, Math.ceil(total / limit));
+    const clampedPage = Math.min(requestedPage, totalPages);
+
+    if (total > 0 && requestedPage > totalPages) {
+      [items, total] = await this.planRepo.findAndCount({
+        where,
+        select: selectFields,
+        order: { createdAt: 'DESC', id: 'DESC' },
+        skip: (clampedPage - 1) * limit,
+        take: limit,
+      });
+    }
+
     return {
       items,
       total,
-      page: Math.min(page, totalPages),
+      page: clampedPage,
       limit,
       totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
+      hasNextPage: clampedPage < totalPages,
+      hasPrevPage: clampedPage > 1,
     };
   }
 
@@ -295,6 +309,8 @@ export class DietPlanService {
       }
     }
 
+    // Post-engine pagination is intentional here because swap eligibility depends on
+    // dynamic per-user allergen/diet conflict evaluation and ±15% daily calorie tolerance.
     const cleanPage = Math.max(1, Number(page) || 1);
     const cleanLimit = Math.min(20, Math.max(1, Number(limit) || 8));
     const total = eligibleOptions.length;
@@ -402,7 +418,10 @@ export class DietPlanService {
     await this.planRepo.update(plan.id, { status: 'archived' });
   }
 
-  private async loadActiveHydratedProducts(onlyIds?: number[]): Promise<FoodProduct[]> {
+  private async loadActiveHydratedProducts(
+    onlyIds?: number[],
+    maxItems: number = 120,
+  ): Promise<FoodProduct[]> {
     const where: any = { status: 'active' };
     if (onlyIds && onlyIds.length > 0) {
       where.id = In(onlyIds);
@@ -410,7 +429,7 @@ export class DietPlanService {
     const products = await this.productRepo.find({
       where,
       order: { qualityScore: 'DESC' },
-      take: 60,
+      take: maxItems,
     });
     if (products.length === 0) return [];
 

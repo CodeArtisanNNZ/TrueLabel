@@ -223,6 +223,14 @@ describe('PreferenceController (Unit Tests)', () => {
         }),
       );
     });
+
+    it('should protect updateProfile with consumer and admin role metadata', () => {
+      const roles = Reflect.getMetadata(
+        'roles',
+        PreferenceController.prototype.updateProfile,
+      );
+      expect(roles).toEqual(['consumer', 'admin']);
+    });
   });
 
   describe('Feature F18: getCompatibilityChecker', () => {

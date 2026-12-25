@@ -23,6 +23,7 @@ import { WatchlistService } from './services/watchlist.service';
 import { ScanHistoryService } from './services/scan-history.service';
 import { NotificationService } from './services/notification.service';
 import { OneSignalPushService } from './services/onesignal-push.service';
+import { F20AlertSchedulerService } from './services/f20-alert-scheduler.service';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { OneSignalPushService } from './services/onesignal-push.service';
     ScanHistoryService,
     NotificationService,
     OneSignalPushService,
+    F20AlertSchedulerService,
   ],
   exports: [
     PreferenceService,
@@ -65,6 +67,7 @@ import { OneSignalPushService } from './services/onesignal-push.service';
     ScanHistoryService,
     NotificationService,
     OneSignalPushService,
+    F20AlertSchedulerService,
   ],
 })
 export class PersonalFoodModule {}

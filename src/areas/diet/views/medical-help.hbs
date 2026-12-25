@@ -1,0 +1,45 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+
+  <!-- Urgent safety block (Zero diet plan generated) -->
+  <section class="bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 dark:border-rose-700 rounded-xl p-6 sm:p-8 space-y-4">
+    <div class="space-y-1.5">
+      <p class="text-xs font-bold text-rose-800 dark:text-rose-300">{{triggerLabel}}{{#if alertRef}} — Ref: {{alertRef}}{{/if}}</p>
+      <h1 class="text-2xl sm:text-3xl font-black text-rose-950 dark:text-white tracking-tight">
+        {{evaluation.headline}}
+      </h1>
+      <p class="text-sm text-rose-900 dark:text-rose-100 leading-relaxed">
+        {{evaluation.guidanceMessage}}
+      </p>
+    </div>
+
+    {{#if triggerSummary}}
+      <div class="p-3.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-rose-200 dark:border-rose-900 text-xs text-slate-800 dark:text-slate-200">
+        <strong>Recorded alert note:</strong> {{triggerSummary}}
+      </div>
+    {{/if}}
+
+    {{#if evaluation.immediateSteps.length}}
+      <div class="space-y-2 pt-2 border-t border-rose-200 dark:border-rose-900">
+        <h2 class="text-sm font-bold text-rose-950 dark:text-white">Immediate steps</h2>
+        <ul class="space-y-2 text-sm text-rose-900 dark:text-rose-100 list-disc pl-5 leading-relaxed">
+          {{#each evaluation.immediateSteps}}
+            <li>{{this}}</li>
+          {{/each}}
+        </ul>
+      </div>
+    {{/if}}
+
+    <div class="pt-2 flex flex-wrap gap-3">
+      <a href="/safety/alerts" class="tl-btn tl-btn-primary">
+        View active recalls &amp; alerts
+      </a>
+      <a href="/diet/recovery" class="tl-btn tl-btn-secondary">
+        Back to recovery triage
+      </a>
+    </div>
+  </section>
+
+  <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+    No recovery diet plan was created or saved. TrueLabel provides informational tools only and cannot diagnose, treat, or manage allergic reactions or foodborne illness. Always contact qualified emergency or medical professionals in urgent situations.
+  </div>
+</div>

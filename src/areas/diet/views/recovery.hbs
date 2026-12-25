@@ -1,0 +1,236 @@
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div class="space-y-1.5 max-w-2xl">
+      <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <a href="/diet/plans" class="underline decoration-slate-300 hover:text-slate-900 dark:hover:text-white">Weekly diet plans</a>
+        <span>/</span>
+        <span class="font-semibold text-slate-700 dark:text-slate-200">Recovery plan</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        Recovery diet plan
+      </h1>
+      <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        Short-term 1–3 day corrective meal schedules built from reviewed templates after a nutrient overload alert. Allergic reactions and recalled or contaminated foods never receive a diet plan and instead direct you to medical help.
+      </p>
+    </div>
+    <a href="/personal/profile" class="tl-btn tl-btn-secondary self-start sm:self-end shrink-0">
+      Review allergy profile
+    </a>
+  </header>
+
+  {{#if success}}
+    <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 font-medium">
+      {{success}}
+    </div>
+  {{/if}}
+  {{#if error}}
+    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm text-rose-900 dark:text-rose-200 font-medium">
+      {{error}}
+    </div>
+  {{/if}}
+
+  <!-- Triage & Generation Form -->
+  <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-5">
+    <div class="space-y-1">
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">Start recovery triage</h2>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+        Select the alert type that prompted this check. When Member B&apos;s intake alert module emits a warning, this same safety gate decides whether a recovery plan is allowed.
+      </p>
+    </div>
+
+    <form method="POST" action="/diet/recovery/generate" class="space-y-5">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+      <fieldset class="space-y-2.5">
+        <legend class="text-xs font-bold text-slate-800 dark:text-slate-200">What kind of alert occurred?</legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-start gap-3 p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-emerald-600 dark:hover:border-emerald-500 min-h-[44px]">
+            <input type="radio" name="triggerType" value="nutrient_overload" checked class="mt-1 accent-emerald-700" onchange="toggleRecoveryOptions(true)">
+            <span>
+              <span class="block text-sm font-semibold text-slate-900 dark:text-white">Nutrient overload</span>
+              <span class="block text-xs text-slate-500 dark:text-slate-400">Excess sodium, sugar, saturated fat, or calories — eligible for a 1–3 day plan.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-lg border border-rose-200 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20 cursor-pointer hover:border-rose-500 min-h-[44px]">
+            <input type="radio" name="triggerType" value="allergen_reaction" class="mt-1 accent-rose-600" onchange="toggleRecoveryOptions(false)">
+            <span>
+              <span class="block text-sm font-semibold text-rose-900 dark:text-rose-200">Allergic reaction</span>
+              <span class="block text-xs text-rose-800/80 dark:text-rose-300">No diet plan generated — directs immediately to medical help.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-lg border border-rose-200 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20 cursor-pointer hover:border-rose-500 min-h-[44px]">
+            <input type="radio" name="triggerType" value="recall_contamination" class="mt-1 accent-rose-600" onchange="toggleRecoveryOptions(false)">
+            <span>
+              <span class="block text-sm font-semibold text-rose-900 dark:text-rose-200">Recall or contamination</span>
+              <span class="block text-xs text-rose-800/80 dark:text-rose-300">No diet plan generated — directs immediately to medical help.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-lg border border-amber-200 dark:border-amber-900/70 bg-amber-50/40 dark:bg-amber-950/20 cursor-pointer hover:border-amber-500 min-h-[44px]">
+            <input type="radio" name="triggerType" value="expired_or_flagged_batch" class="mt-1 accent-amber-600" onchange="toggleRecoveryOptions(false)">
+            <span>
+              <span class="block text-sm font-semibold text-amber-900 dark:text-amber-200">Expired or flagged batch</span>
+              <span class="block text-xs text-amber-800/80 dark:text-amber-300">Food-safety exposure — directs to medical guidance instead of a plan.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="nutrient-recovery-fields" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-1 border-t border-slate-100 dark:border-slate-800">
+        <div>
+          <label for="rec-condition" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Nutrient trigger</label>
+          <select id="rec-condition" name="nutrientCondition" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+            <option value="sodium_overload">High sodium intake</option>
+            <option value="sugar_overload">High sugar intake</option>
+            <option value="saturated_fat_overload">High saturated fat intake</option>
+            <option value="calorie_overload">Daily calorie excess</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="rec-duration" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Recovery duration</label>
+          <select id="rec-duration" name="durationDays" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+            <option value="1">1 day</option>
+            <option value="2" selected>2 days</option>
+            <option value="3">3 days</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="rec-template" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Approved template</label>
+          <select id="rec-template" name="templateId" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+            <option value="">Auto-match by trigger</option>
+            {{#each templates}}
+              <option value="{{this.id}}">{{this.name}}</option>
+            {{/each}}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="rec-alert-ref" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Alert reference (optional)</label>
+          <input id="rec-alert-ref" name="alertRef" maxlength="120" placeholder="e.g. N2-ALERT-104 or recall code" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+        <div>
+          <label for="rec-summary" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Note on what triggered the alert (optional)</label>
+          <input id="rec-summary" name="triggerSummary" maxlength="300" placeholder="e.g. Sodium totaled 3.4g against 2.0g ceiling" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="recovery-submit-btn" type="submit" class="tl-btn tl-btn-primary">
+          Generate recovery plan
+        </button>
+        <span class="text-xs text-slate-500 dark:text-slate-400">
+          Conflicts with your allergies, diets, or mislabelled tags are excluded automatically.
+        </span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Approved Template Sources -->
+  <section class="space-y-3">
+    <h2 class="text-base font-bold text-slate-900 dark:text-white">Approved recovery templates on file</h2>
+    {{#if templates.length}}
+      <div class="border-t border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800">
+        {{#each templates}}
+          <div class="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="space-y-0.5 max-w-2xl">
+              <div class="text-sm font-semibold text-slate-900 dark:text-white">{{this.name}}</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{{this.description}}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Source: {{this.sourceCitation}} ({{#if this.reviewedByRole}}{{this.reviewedByRole}}{{else}}approved{{/if}})
+              </p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 shrink-0">
+              {{#if this.durationDays}}{{this.durationDays}}d{{else}}2d{{/if}} &middot; {{this.proteinPct}}P/{{this.carbsPct}}C/{{this.fatPct}}F
+            </span>
+          </div>
+        {{/each}}
+      </div>
+    {{else}}
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        No approved recovery templates are currently active. An administrator or inspector must approve at least one recovery template before plans can be generated.
+      </p>
+    {{/if}}
+  </section>
+
+  <!-- Past Recovery Plans (Paginated) -->
+  <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">Your recovery plans</h2>
+      <span class="text-xs text-slate-500 dark:text-slate-400">{{total}} saved</span>
+    </div>
+
+    {{#if plans.length}}
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        {{#each plans}}
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="/diet/recovery/{{this.id}}" class="text-sm font-bold text-slate-900 dark:text-white hover:underline">
+                  {{#if this.templateNameSnapshot}}{{this.templateNameSnapshot}}{{else}}Recovery plan #{{this.id}}{{/if}}
+                </a>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                  {{this.daysCount}} day(s)
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                {{this.startDate}} to {{this.endDate}} | {{this.targetCalories}} kcal/day | Adherence {{this.adherencePercentage}}%
+              </p>
+              {{#if this.triggerSummary}}
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-xl">{{this.triggerSummary}}</p>
+              {{/if}}
+            </div>
+            <a href="/diet/recovery/{{this.id}}" class="tl-btn tl-btn-sm tl-btn-secondary self-start sm:self-center shrink-0">
+              Open plan
+            </a>
+          </div>
+        {{/each}}
+      </div>
+
+      {{#if (gt totalPages 1)}}
+        <nav aria-label="Recovery plans pagination" class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Page {{page}} of {{totalPages}}</span>
+          <div class="flex items-center gap-2">
+            {{#if hasPrevPage}}
+              <a href="/diet/recovery?page={{subtract page 1}}" class="min-h-[44px] inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Previous</a>
+            {{/if}}
+            {{#if hasNextPage}}
+              <a href="/diet/recovery?page={{add page 1}}" class="min-h-[44px] inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Next</a>
+            {{/if}}
+          </div>
+        </nav>
+      {{/if}}
+    {{else}}
+      <div class="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        No recovery plans saved yet. Submit a nutrient overload triage above to build a 1–3 day schedule.
+      </div>
+    {{/if}}
+  </section>
+
+  <!-- Medical Disclaimer -->
+  <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+    Recovery diet plans are informational food guides derived from approved nutrition templates and catalog label records. They are not medical treatment or a substitute for professional care. Stop and seek medical help if you experience allergic symptoms, severe discomfort, fever, or suspect foodborne illness.
+  </div>
+</div>
+
+<script>
+  function toggleRecoveryOptions(showNutrientFields) {
+    var fields = document.getElementById('nutrient-recovery-fields');
+    var btn = document.getElementById('recovery-submit-btn');
+    if (fields) {
+      fields.classList.toggle('hidden', !showNutrientFields);
+    }
+    if (btn) {
+      btn.textContent = showNutrientFields
+        ? 'Generate recovery plan'
+        : 'Check safety guidance';
+    }
+  }
+</script>

@@ -73,7 +73,8 @@ export class PreferenceController {
    * Save / Update Dietary & Allergen Profile
    */
   @Post('profile')
-  @UseGuards(AuthenticatedGuard)
+  @UseGuards(AuthenticatedGuard, RolesGuard)
+  @Roles('consumer', 'admin')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateProfile(
     @Body() dto: UpdatePreferenceProfileDto,

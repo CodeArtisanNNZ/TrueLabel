@@ -1,0 +1,128 @@
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div class="space-y-1.5 max-w-2xl">
+      <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <a href="/diet/recovery" class="underline decoration-slate-300 hover:text-slate-900 dark:hover:text-white">Recovery plans</a>
+        <span>/</span>
+        <span class="font-semibold text-slate-700 dark:text-slate-200">Plan #{{plan.id}}</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        {{#if plan.templateNameSnapshot}}{{plan.templateNameSnapshot}}{{else}}Recovery diet plan #{{plan.id}}{{/if}}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+        {{totalDays}}-day corrective plan ({{plan.startDate}} to {{plan.endDate}}) | {{plan.targetCalories}} kcal/day | Adherence {{plan.adherencePercentage}}%
+      </p>
+    </div>
+
+    <a href="/diet/plans" class="tl-btn tl-btn-secondary self-start sm:self-end shrink-0">
+      Weekly diet plans
+    </a>
+  </header>
+
+  {{#if success}}
+    <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 font-medium">
+      {{success}}
+    </div>
+  {{/if}}
+  {{#if error}}
+    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm text-rose-900 dark:text-rose-200 font-medium">
+      {{error}}
+    </div>
+  {{/if}}
+
+  <!-- Template Citation Block (Required by N3) -->
+  <section class="p-4 sm:p-5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 space-y-1.5">
+    <h2 class="text-sm font-bold text-sky-950 dark:text-sky-200">Cited recovery template</h2>
+    <p class="text-xs text-sky-900 dark:text-sky-300 leading-relaxed">
+      <strong>{{#if plan.templateNameSnapshot}}{{plan.templateNameSnapshot}}{{else}}Approved template #{{plan.templateId}}{{/if}}</strong>
+      {{#if plan.templateCitationSnapshot}} — {{plan.templateCitationSnapshot}}{{/if}}
+    </p>
+    {{#if plan.triggerSummary}}
+      <p class="text-xs text-sky-800 dark:text-sky-300">
+        Trigger: {{plan.triggerSummary}}{{#if plan.triggerAlertRef}} (Ref: <code>{{plan.triggerAlertRef}}</code>){{/if}}
+      </p>
+    {{/if}}
+    <p class="text-[11px] text-sky-800/80 dark:text-sky-400">
+      Targets: {{plan.targetCalories}} kcal/day | Protein {{plan.targetProteinGrams}}g | Carbs {{plan.targetCarbsGrams}}g | Fat {{plan.targetFatGrams}}g
+    </p>
+  </section>
+
+  <!-- 1–3 Day Switcher -->
+  <nav aria-label="Recovery plan days" class="flex flex-wrap items-center gap-2">
+    {{#each dayBuckets}}
+      <a
+        href="/diet/recovery/{{../plan.id}}?day={{this.dayNum}}"
+        class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold border transition-colors {{#if this.isActive}}bg-slate-900 text-white border-slate-900 dark:bg-emerald-600 dark:border-emerald-600{{else}}bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50{{/if}}"
+      >
+        Day {{this.dayNum}} ({{this.totalDayCalories}} kcal)
+      </a>
+    {{/each}}
+    <a
+      href="/diet/recovery/{{plan.id}}?day=all"
+      class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold border transition-colors {{#if showAllDays}}bg-slate-900 text-white border-slate-900 dark:bg-emerald-600 dark:border-emerald-600{{else}}bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50{{/if}}"
+    >
+      Show all {{totalDays}} days
+    </a>
+  </nav>
+
+  <!-- Meals by Day -->
+  <div class="space-y-5">
+    {{#each visibleDays}}
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Day {{this.dayNum}}</h2>
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{this.totalDayCalories}} kcal scheduled</span>
+        </div>
+
+        <div class="divide-y divide-slate-200 dark:divide-slate-800">
+          {{#each this.items}}
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500 dark:text-slate-400">{{this.slotLabel}}</span>
+                  {{#if this.productId}}
+                    <a href="/catalog/product/{{this.productId}}" class="text-sm font-bold text-slate-900 dark:text-white hover:underline">
+                      {{this.productNameSnapshot}}
+                    </a>
+                  {{else}}
+                    <span class="text-sm font-bold text-slate-900 dark:text-white">{{this.productNameSnapshot}}</span>
+                  {{/if}}
+                  {{#if this.isCompleted}}
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Completed</span>
+                  {{/if}}
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400">
+                  Portion: {{this.portionGrams}} {{this.servingUnit}} | {{this.calories}} kcal | {{this.proteinGrams}}g P / {{this.carbsGrams}}g C / {{this.fatGrams}}g F
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <form method="POST" action="/diet/plans/{{../plan.id}}/items/{{this.id}}/toggle" class="inline">
+                  <input type="hidden" name="_csrf" value="{{../../csrfToken}}">
+                  <button type="submit" class="tl-btn tl-btn-sm {{#if this.isCompleted}}tl-btn-secondary{{else}}tl-btn-emerald-soft{{/if}}">
+                    {{#if this.isCompleted}}Undo{{else}}Mark done{{/if}}
+                  </button>
+                </form>
+                <a href="/diet/plans/{{../plan.id}}/items/{{this.id}}/swap" class="tl-btn tl-btn-sm tl-btn-subtle">
+                  Swap meal
+                </a>
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </section>
+    {{/each}}
+  </div>
+
+  <!-- Formula Breakdown -->
+  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+    Calculation basis: {{plan.formulaDescription}}
+  </p>
+
+  <!-- Medical Disclaimer -->
+  <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+    Informational recovery plan only — not medical advice. Always verify physical product labels before consuming. Discontinue immediately and seek medical help if you develop allergic reactions, pain, fever, or any concerning symptoms.
+  </div>
+</div>
