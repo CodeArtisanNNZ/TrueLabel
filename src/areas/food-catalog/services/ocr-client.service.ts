@@ -43,7 +43,7 @@ export class OcrClientService {
   }
 
   private mapStatus(status: number): OcrClientFailure {
-    if ([400, 413, 415, 422].includes(status)) return 'invalid-image';
+    if ([400, 413, 415].includes(status)) return 'invalid-image';
     if (status === 429) return 'busy';
     if (status === 504 || status === 408) return 'timeout';
     return 'unavailable';

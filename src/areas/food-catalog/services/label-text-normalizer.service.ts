@@ -4,6 +4,7 @@ import { IngredientAnalyzerService } from './ingredient-analyzer.service';
 import { LabelNutritionNormalizerService } from './label-nutrition-normalizer.service';
 import { NormalizedLabel, NutritionBasis } from '../models/label-ocr.types';
 
+const MAX_LABEL_LINES = 250;
 const MAX_INGREDIENTS = 60;
 const MAX_INGREDIENT_LENGTH = 200;
 const INGREDIENT_HEADER = /^ingredients?\b\s*:?\s*(.*)$/i;
@@ -28,6 +29,9 @@ export class LabelTextNormalizerService {
 
   // F24: consume only confirmed text; do not infer missing ingredients or nutrition.
   normalize(text: string): NormalizedLabel {
+    if (text.split(/\r\n?|\n/).length > MAX_LABEL_LINES) {
+      throw new BadRequestException('The label is too long. Keep only the ingredients and nutrition panel.');
+    }
     const sections = this.splitSections(text);
     const ingredients = this.analyzer.splitRawIngredientList(sections.ingredients.join('\n'));
     if (ingredients.length > MAX_INGREDIENTS || ingredients.some(name => name.length > MAX_INGREDIENT_LENGTH)) {

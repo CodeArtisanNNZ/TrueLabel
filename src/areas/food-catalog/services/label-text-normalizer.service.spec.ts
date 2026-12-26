@@ -21,6 +21,9 @@ describe('F24 label normalization', () => {
     expect(service.normalize('Best product\nSugar 5 g').ingredients).toEqual([]);
     expect(service.normalize('My Brand').nutrition.values).toEqual([]);
   });
+  it('bounds the number of displayed label lines', () => {
+    expect(() => service.normalize('line\n'.repeat(251))).toThrow();
+  });
   it('rejects overly long ambiguous ingredients', () => {
     expect(() => service.normalize('Ingredients: ' + 'x'.repeat(201))).toThrow();
   });

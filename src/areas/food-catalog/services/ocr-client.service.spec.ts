@@ -21,7 +21,7 @@ describe('F24 OCR client', () => {
     fetchMock.mockResolvedValue(json(value));
     await expect(new OcrClientService(config).extract(image)).rejects.toMatchObject({ reason: 'invalid-response' });
   });
-  it.each([[400, 'invalid-image'], [415, 'invalid-image'], [429, 'busy'], [503, 'unavailable'], [504, 'timeout']])('maps HTTP status %s', async (status, reason) => {
+  it.each([[400, 'invalid-image'], [415, 'invalid-image'], [422, 'unavailable'], [429, 'busy'], [503, 'unavailable'], [504, 'timeout']])('maps HTTP status %s', async (status, reason) => {
     fetchMock.mockResolvedValue(new Response('error', { status: Number(status) }));
     await expect(new OcrClientService(config).extract(image)).rejects.toMatchObject({ reason });
   });
