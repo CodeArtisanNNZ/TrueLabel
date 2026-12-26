@@ -35,7 +35,8 @@
     submitButton: byId('label-confirm-submit'),
   };
 
-  const maxBytes = Number(page.dataset.maxFileMb) * 1024 * 1024;
+  const bytesPerKilobyte = 1024;
+  const maxBytes = Number(page.dataset.maxFileMb) * bytesPerKilobyte ** 2;
   const acceptedTypes = ['image/jpeg', 'image/png'];
   const validStatuses = ['ready', 'low-confidence', 'manual'];
   let selectedFile = null;
@@ -56,13 +57,18 @@
     return '';
   }
 
+  function extractButtonLabel(busy) {
+    if (busy) return 'Reading text…';
+    return hasAttemptedExtraction ? 'Retry extraction' : 'Extract text';
+  }
+
   function updatePhotoControls() {
     if (!elements.photoControls) return;
     const busy = Boolean(activeRequest);
     elements.photoControls.disabled = busy;
     elements.extractButton.disabled = busy || !selectedFile;
     elements.removeButton.disabled = busy || !selectedFile;
-    elements.extractButton.textContent = busy ? 'Reading text…' : hasAttemptedExtraction ? 'Retry extraction' : 'Extract text';
+    elements.extractButton.textContent = extractButtonLabel(busy);
     elements.uploadPhotoLabel.textContent = selectedFile ? 'Replace image' : 'Upload image';
     elements.photoControls.setAttribute('aria-busy', String(busy));
   }
@@ -106,7 +112,7 @@
     elements.photoPreview.src = previewUrl;
     toggle(elements.photoPreview, true);
     toggle(elements.photoEmpty, false);
-    setMessage(elements.photoMeta, file.name + ' (' + Math.ceil(file.size / 1024) + ' KB)');
+    setMessage(elements.photoMeta, file.name + ' (' + Math.ceil(file.size / bytesPerKilobyte) + ' KB)');
     setMessage(elements.uploadError, '');
     setMessage(elements.uploadStatus, '');
     updatePhotoControls();
@@ -193,8 +199,7 @@
     setMessage(elements.uploadError, message);
   }
 
-  async function extractPhotoText() {
-    if (!selectedFile || activeRequest) return;
+  function beginExtraction() {
     const request = new AbortController();
     activeRequest = request;
     hasAttemptedExtraction = true;
@@ -204,40 +209,56 @@
     updatePhotoControls();
     setMessage(elements.uploadError, '');
     setMessage(elements.uploadStatus, 'Reading the text on your label…');
+    return request;
+  }
 
+  function requestExtraction(file, signal) {
     const formData = new FormData();
-    formData.append('image', selectedFile);
+    formData.append('image', file);
     const csrfToken = elements.reviewForm.elements._csrf.value;
+    return fetch('/catalog/label-ocr/extract', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken },
+      body: formData,
+      signal,
+    });
+  }
+
+  async function handleExtractionResponse(response, request) {
+    if (activeRequest !== request) return;
+    if (!response.ok) {
+      showExtractionError(errorMessage(response));
+      return;
+    }
+    const result = await response.json();
+    if (activeRequest !== request) return;
+    if (!isValidExtraction(result)) {
+      showExtractionError('The extraction response was incomplete. Retry or enter text manually.');
+      return;
+    }
+    applyExtraction(result);
+    setMessage(elements.uploadStatus, result.status === 'manual' ? '' : 'Text extracted. Review it before confirming.');
+    elements.reviewText.focus();
+  }
+
+  function finishExtraction(request) {
+    if (activeRequest !== request) return;
+    activeRequest = null;
+    setReviewBusy(false);
+    updatePhotoControls();
+  }
+
+  async function extractPhotoText() {
+    if (!selectedFile || activeRequest) return;
+    const request = beginExtraction();
     try {
-      const response = await fetch('/catalog/label-ocr/extract', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken },
-        body: formData,
-        signal: request.signal,
-      });
-      if (activeRequest !== request) return;
-      if (!response.ok) {
-        showExtractionError(errorMessage(response));
-        return;
-      }
-      const result = await response.json();
-      if (activeRequest !== request) return;
-      if (!isValidExtraction(result)) {
-        showExtractionError('The extraction response was incomplete. Retry or enter text manually.');
-        return;
-      }
-      applyExtraction(result);
-      setMessage(elements.uploadStatus, result.status === 'manual' ? '' : 'Text extracted. Review it before confirming.');
-      elements.reviewText.focus();
+      const response = await requestExtraction(selectedFile, request.signal);
+      await handleExtractionResponse(response, request);
     } catch {
       if (activeRequest === request) showExtractionError('Text extraction is unavailable. Retry or enter the label manually.');
     } finally {
-      if (activeRequest === request) {
-        activeRequest = null;
-        setReviewBusy(false);
-        updatePhotoControls();
-      }
+      finishExtraction(request);
     }
   }
 
