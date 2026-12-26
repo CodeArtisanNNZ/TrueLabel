@@ -52,6 +52,7 @@
 | **Live Platform** | [`truelabel-dhrubo.azurewebsites.net`](https://truelabel-dhrubo.azurewebsites.net/) | Live production deployment hosted on Azure |
 | **Food Catalog** | [`/catalog`](https://truelabel-dhrubo.azurewebsites.net/catalog) | Search packaged foods, inspect nutrition facts, and view 0–100 quality scores |
 | **Camera Barcode Scanner (OCR)** | [`/catalog/scan`](https://truelabel-dhrubo.azurewebsites.net/catalog/scan) | Public live camera & photo OCR barcode scanner opening food catalog dossiers |
+| **Food-label OCR (F24)** | `/catalog/label-ocr` (feature branch / local staging) | Consumer / manufacturer reviews label text before read-only F03 analysis; photo extraction disabled until faculty approval and private OCR service configuration |
 | **Food Comparison** | [`/catalog/compare`](https://truelabel-dhrubo.azurewebsites.net/catalog/compare) | Compare up to 3 same-category foods side by side per 100g/100ml |
 | **Personal Dietary Profile** | [`/personal/profile`](https://truelabel-dhrubo.azurewebsites.net/personal/profile) | Consumer allergen & dietary preference profile (Big-9 allergens, 7 lifestyles, nutrition thresholds) |
 | **Compatibility Checker** | [`/personal/compatibility`](https://truelabel-dhrubo.azurewebsites.net/personal/compatibility) | Dual-basis nutrition & dietary compatibility checker (per-serving / per-100g) |
@@ -427,3 +428,7 @@ Developed as part of **CSE470 — Software Engineering** at **BRAC University (G
   <br />
   <sub>Built with care by Team TrueLabel &middot; <a href="https://truelabel-dhrubo.azurewebsites.net/">truelabel-dhrubo.azurewebsites.net</a></sub>
 </div>
+
+## F24 Food-label OCR — Member C, Sprint 4
+
+For local/staging configuration and the Python service, see [OCR service setup](ocr-service/README.md). For the code walkthrough, start with [F24 File Map](docs/sprint4/F24_FILE_MAP.md), [bilingual logic guide](docs/sprint4/F24_LOGIC_EXPLANATION.md), and [viva questions](docs/sprint4/F24_VIVA_PREPARATION.md). [API documentation](docs/sprint4/F24_API_DOCUMENTATION.md), [test evidence](docs/sprint4/F24_TEST_REPORT.md), [code quality report](docs/sprint4/F24_CODE_QUALITY_REPORT.md), and [demo script](docs/sprint4/F24_DEMO_SCRIPT.md) describe the feature and outstanding approval/deployment gates. This feature does not modify verified catalog records or produce an official food-quality score.
