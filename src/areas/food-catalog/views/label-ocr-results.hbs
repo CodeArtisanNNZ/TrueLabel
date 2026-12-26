@@ -1,0 +1,99 @@
+{{!-- F24: Present analysis of user-confirmed label text, without claiming catalog verification. --}}
+<div class="mx-auto max-w-5xl space-y-5">
+  <header class="space-y-3">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-600 dark:text-slate-300">
+      <a href="/catalog" class="inline-flex min-h-[44px] items-center font-semibold text-emerald-800 dark:text-emerald-300 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">Food catalog</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a href="/catalog/label-ocr" class="inline-flex min-h-[44px] items-center font-semibold text-emerald-800 dark:text-emerald-300 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">Food-label OCR</a>
+    </nav>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ff-forest dark:text-slate-100">Your label analysis</h1>
+    <p class="max-w-2xl text-sm leading-relaxed text-slate-700 dark:text-slate-300">These results use the label text you reviewed and confirmed. They are not an official product record or a certified food-quality score.</p>
+  </header>
+
+  {{#if analysis}}
+    <aside aria-label="Important safety information" class="border-l-4 border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 px-4 py-3">
+      <p class="text-sm font-bold">Check the original packaging</p>
+      <p class="text-sm leading-relaxed mt-1">Missing or unreadable text and unmatched ingredients do not establish that food is safe or allergen-free. This is not medical advice.</p>
+    </aside>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5 items-start">
+      <div class="min-w-0 space-y-4">
+        <section class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-4 sm:p-5">
+          <h2 class="text-lg font-bold font-display text-slate-900 dark:text-slate-100">Ingredients identified</h2>
+          {{#if analysis.ingredients.length}}
+            <p class="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 break-words">{{#each analysis.ingredients}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+          {{else}}
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">No ingredient list could be structured. Check and re-enter the label if ingredients are needed.</p>
+          {{/if}}
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden">
+          <header class="px-4 py-4 sm:px-5 border-b border-slate-200 dark:border-slate-800">
+            <h2 class="text-lg font-bold font-display text-slate-900 dark:text-slate-100">Ingredient and allergen rule findings</h2>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Matched findings from the existing TrueLabel rules.</p>
+          </header>
+          {{#if analysis.warnings.length}}
+            <ul class="divide-y divide-slate-200 dark:divide-slate-800">
+              {{#each analysis.warnings}}
+                <li class="p-4 sm:px-5 space-y-1.5 break-words">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">{{name}}</h3>
+                    {{#if severity}}<span class="px-2 py-1 text-xs border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 rounded">{{severity}}</span>{{/if}}
+                  </div>
+                  <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ingredient}}{{#if ruleType}} ({{ruleType}}){{/if}}</p>
+                  {{#if explanation}}<p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{{explanation}}</p>{{/if}}
+                  {{#if source}}<p class="text-xs text-slate-600 dark:text-slate-400">Source: {{source}}</p>{{/if}}
+                </li>
+              {{/each}}
+            </ul>
+          {{else}}
+            <p class="p-4 sm:p-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">No configured rules matched the structured text. This is not a safety or allergen-free guarantee.</p>
+          {{/if}}
+        </section>
+      </div>
+
+      <section class="min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-4 sm:p-5">
+        <div class="border-b-4 border-slate-900 dark:border-slate-400 pb-2">
+          <h2 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Nutrition facts</h2>
+          <p class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 break-words">Basis: {{#if analysis.nutrition.basis}}{{analysis.nutrition.basis}}{{else}}Unknown{{/if}}</p>
+        </div>
+        {{#if analysis.nutrition.values.length}}
+          <dl class="divide-y divide-slate-300 dark:divide-slate-700">
+            {{#each analysis.nutrition.values}}
+              <div class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2.5">
+                <dt class="min-w-0 break-words text-sm font-semibold text-slate-800 dark:text-slate-200">{{name}}</dt>
+                <dd class="font-mono text-sm text-right font-semibold text-slate-900 dark:text-slate-100">{{value}} {{unit}}</dd>
+              </div>
+            {{/each}}
+          </dl>
+        {{else}}
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">No reliable nutrient values were identified. Missing values remain unknown.</p>
+        {{/if}}
+        {{#if analysis.nutrition.unparsed.length}}
+          <div class="border-t border-slate-200 dark:border-slate-800 mt-3 pt-3">
+            <h3 class="text-sm font-bold text-amber-900 dark:text-amber-200">Unstructured or ambiguous lines</h3>
+            <ul class="mt-2 space-y-1 list-disc pl-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 break-words">
+              {{#each analysis.nutrition.unparsed}}<li>{{this}}</li>{{/each}}
+            </ul>
+          </div>
+        {{/if}}
+      </section>
+    </div>
+
+    {{#if analysis.notes.length}}
+      <section class="border-t border-slate-300 dark:border-slate-700 pt-4">
+        <h2 class="font-display text-lg font-bold text-slate-900 dark:text-slate-100">Analysis notes</h2>
+        <ul class="mt-2 space-y-1 list-disc pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300 break-words">
+          {{#each analysis.notes}}<li>{{this}}</li>{{/each}}
+        </ul>
+      </section>
+    {{/if}}
+  {{else}}
+    <p class="rounded-lg border border-amber-300 dark:border-amber-800 p-4 text-sm text-amber-900 dark:text-amber-200">No analysis is available. Return to the label form and confirm your text again.</p>
+  {{/if}}
+
+  <div class="flex flex-col sm:flex-row gap-2">
+    <a href="/catalog/label-ocr" class="tl-btn tl-btn-primary">Analyze another label</a>
+    <a href="/catalog" class="tl-btn tl-btn-secondary">Browse verified food records</a>
+  </div>
+</div>

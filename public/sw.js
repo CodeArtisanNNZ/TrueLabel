@@ -19,6 +19,7 @@ const STATIC_ASSETS = [
 ];
 
 const PRIVATE_PREFIXES = [
+  '/catalog/label-ocr',
   '/personal',
   '/diet',
   '/dashboard',

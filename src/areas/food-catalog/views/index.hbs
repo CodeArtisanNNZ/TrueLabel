@@ -15,6 +15,12 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 9v6m3-6v6m3-6v6m3-6v6"/></svg>
           <span>Scan barcode</span>
         </a>
+        {{#if (or (eq user.role "consumer") (eq user.role "manufacturer"))}}
+          <a href="/catalog/label-ocr" class="tl-btn tl-btn-emerald-soft">
+            <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3h7l4 4v14H7V3zm7 0v5h4M10 12h5m-5 4h5"/></svg>
+            Read food label
+          </a>
+        {{/if}}
         <a
           href="/catalog/compare{{#if selectedCategory}}?category={{urlEncode selectedCategory}}{{/if}}"
           class="tl-btn tl-btn-secondary"

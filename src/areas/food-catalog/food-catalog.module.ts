@@ -20,6 +20,19 @@ import { FoodComparisonEngine } from './services/food-comparison.engine';
 import { FoodComparisonService } from './services/food-comparison.service';
 import { FoodComparisonController } from './controllers/food-comparison.controller';
 import { FoodCatalogController } from './controllers/food-catalog.controller';
+import { OCR_CONFIG, readOcrConfig } from './models/ocr-config';
+import { LabelOcrController } from './controllers/label-ocr.controller';
+import { LabelOcrService } from './services/label-ocr.service';
+import { LabelImageValidationService } from './services/label-image-validation.service';
+import { OcrClientService } from './services/ocr-client.service';
+import { OcrConfidencePolicyService } from './services/ocr-confidence-policy.service';
+import { LabelReviewConfirmationService } from './services/label-review-confirmation.service';
+import { LabelTextNormalizerService } from './services/label-text-normalizer.service';
+import { LabelNutritionNormalizerService } from './services/label-nutrition-normalizer.service';
+import { LabelAnalysisService } from './services/label-analysis.service';
+import { OcrRateLimitService } from './services/ocr-rate-limit.service';
+import { LabelOcrProcessingInterceptor } from './interceptors/label-ocr-processing.interceptor';
+
 import { PersonalFoodModule } from '../personal-food/personal-food.module';
 import { FoodSafetyModule } from '../food-safety/food-safety.module';
 import { CommunityModule } from '../community/community.module';
@@ -44,8 +57,19 @@ import { CommunityModule } from '../community/community.module';
     FoodSafetyModule,
     CommunityModule,
   ],
-  controllers: [FoodComparisonController, FoodCatalogController],
+  controllers: [FoodComparisonController, FoodCatalogController, LabelOcrController],
   providers: [
+    { provide: OCR_CONFIG, useFactory: readOcrConfig },
+    LabelOcrService,
+    LabelImageValidationService,
+    OcrClientService,
+    OcrConfidencePolicyService,
+    LabelReviewConfirmationService,
+    LabelTextNormalizerService,
+    LabelNutritionNormalizerService,
+    LabelAnalysisService,
+    OcrRateLimitService,
+    LabelOcrProcessingInterceptor,
     CatalogService,
     IngredientAnalyzerService,
     FoodScoreService,

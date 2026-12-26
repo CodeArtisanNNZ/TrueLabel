@@ -1,0 +1,125 @@
+{{!-- F24: Upload or enter a food label; review and explicitly confirm its visible text. --}}
+<div id="label-ocr-page" class="mx-auto max-w-5xl space-y-5" data-max-file-mb="{{maxFileMb}}">
+  <header class="space-y-3">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-600 dark:text-slate-300">
+      <a href="/catalog" class="inline-flex min-h-[44px] items-center font-semibold text-emerald-800 dark:text-emerald-300 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">Food catalog</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span aria-current="page">Food-label OCR</span>
+    </nav>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ff-forest dark:text-slate-100">Read a food label</h1>
+    <p class="max-w-2xl text-sm leading-relaxed text-slate-700 dark:text-slate-300">Photograph an ingredient list or nutrition panel, check the extracted text against the package, then analyze the information you confirm.</p>
+  </header>
+
+  <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section aria-labelledby="label-photo-heading" class="min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+      <header class="px-4 py-4 sm:px-5 border-b border-slate-200 dark:border-slate-800">
+        <p class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Step 1 of 3</p>
+        <h2 id="label-photo-heading" class="mt-1 text-xl font-bold font-display text-slate-900 dark:text-slate-100">Choose a label photo</h2>
+      </header>
+      {{#if ocrEnabled}}
+        <fieldset id="label-photo-controls" disabled class="min-w-0">
+          <legend class="sr-only">Photograph or upload a food label</legend>
+          <div id="label-photo-preview-area" class="relative flex min-h-[230px] items-center justify-center overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-ff-cream dark:bg-slate-950 px-4 py-6">
+            <div id="label-photo-empty" class="text-center">
+              <div aria-hidden="true" class="mx-auto w-28 bg-white dark:bg-slate-800 border border-slate-400 dark:border-slate-600 shadow-sm px-2.5 py-3 text-left -rotate-3">
+                <div class="font-bold text-[10px] text-slate-900 dark:text-slate-100 border-b-2 border-slate-900 dark:border-slate-400 pb-1">Nutrition facts</div>
+                <div class="text-[9px] text-slate-700 dark:text-slate-300 py-1 border-b border-slate-400">Per 100 g</div>
+                <div class="space-y-1.5 mt-2" aria-hidden="true">
+                  <div class="h-1 bg-slate-500 dark:bg-slate-400 w-[85%]"></div>
+                  <div class="h-1 bg-slate-400 dark:bg-slate-500 w-[65%]"></div>
+                  <div class="h-1 bg-slate-400 dark:bg-slate-500 w-full"></div>
+                  <div class="h-1 bg-slate-400 dark:bg-slate-500 w-[70%]"></div>
+                </div>
+                <div class="mt-3 border-t-2 border-slate-900 dark:border-slate-400 pt-1 text-[9px] font-bold text-slate-900 dark:text-slate-100">Ingredients</div>
+                <div class="h-1 mt-1 bg-slate-400 dark:bg-slate-500 w-full"></div>
+                <div class="h-1 mt-1 bg-slate-400 dark:bg-slate-500 w-[70%]"></div>
+              </div>
+              <p class="mt-4 text-sm font-semibold text-slate-800 dark:text-slate-100">Keep the text sharp and in frame</p>
+              <p class="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">Avoid glare, shadows and cut-off lines.</p>
+            </div>
+            <img id="label-photo-preview" class="hidden max-h-[370px] w-full object-contain" alt="Selected food packaging label">
+          </div>
+          <div class="p-4 sm:p-5 space-y-3">
+            <div id="label-photo-meta" class="hidden min-w-0 text-xs font-semibold text-slate-700 dark:text-slate-300 break-all" aria-live="polite"></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="label-take-photo" class="tl-btn tl-btn-forest flex-1">
+                <svg aria-hidden="true" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8a2 2 0 012-2h3l2-3h4l2 3h3a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="4" stroke-width="2"/></svg>
+                Take photo
+              </button>
+              <button type="button" id="label-upload-photo" class="tl-btn tl-btn-secondary flex-1">
+                <svg aria-hidden="true" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
+                <span id="label-upload-photo-label">Upload image</span>
+              </button>
+              <input type="file" id="label-camera-input" class="hidden" accept="image/jpeg,image/png" capture="environment" aria-label="Take a photo of the food label">
+              <input type="file" id="label-file-input" class="hidden" accept="image/jpeg,image/png" aria-label="Choose a label image">
+            </div>
+            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">JPEG or PNG, up to {{maxFileMb}} MB. On devices that support it, Take photo opens the camera.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="label-extract" type="button" class="tl-btn tl-btn-primary grow" disabled>Extract text</button>
+              <button id="label-remove-photo" type="button" class="tl-btn tl-btn-secondary" disabled>Remove image</button>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">Choosing Extract text sends the photo for processing and fills the review field. No image is kept in your catalog or account.</p>
+          </div>
+        </fieldset>
+        <noscript>
+          <p class="m-4 text-sm text-slate-700 dark:text-slate-300">Photo extraction needs JavaScript. Enter the text manually in the review field.</p>
+        </noscript>
+      {{else}}
+        <div class="p-4 sm:p-5 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100">
+          <p class="font-bold text-sm">Photo extraction is not enabled.</p>
+          <p class="mt-1 text-sm leading-relaxed">You can still enter and analyze a label manually using the review field.</p>
+        </div>
+      {{/if}}
+      <p id="label-upload-status" role="status" aria-live="polite" class="hidden mx-4 mb-4 sm:mx-5 text-sm leading-relaxed border-l-4 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 p-3 text-emerald-950 dark:text-emerald-100"></p>
+      <p id="label-upload-error" role="alert" class="hidden mx-4 mb-4 sm:mx-5 text-sm leading-relaxed border-l-4 border-amber-600 bg-amber-50 dark:bg-amber-950/50 p-3 text-amber-950 dark:text-amber-100"></p>
+      <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800">
+        <a id="label-manual-entry" href="#label-review-text" class="tl-btn tl-btn-secondary w-full">Enter text manually</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="label-review-heading" class="min-w-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden">
+      <header class="px-4 py-4 sm:px-5 border-b border-slate-200 dark:border-slate-800">
+        <p class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Step 2 of 3</p>
+        <h2 id="label-review-heading" class="mt-1 text-xl font-bold font-display text-slate-900 dark:text-slate-100">Review and correct the text</h2>
+        <p class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Check each ingredient, number, unit and serving basis against the packaging. OCR can misread characters at any confidence level.</p>
+      </header>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div id="label-confidence-panel" class="hidden p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="label-confidence-value" class="font-semibold text-slate-900 dark:text-slate-100"></span>
+            <span id="label-confidence-state" class="text-xs font-semibold text-slate-700 dark:text-slate-300"></span>
+          </div>
+          <progress id="label-confidence-progress" class="w-full h-2 mt-2 accent-emerald-700" max="100" value="0" aria-label="Estimated OCR confidence"></progress>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Engine estimate, not a guarantee of accuracy.</p>
+        </div>
+        <p id="label-review-warning" role="alert" class="hidden border-l-4 border-amber-600 bg-amber-50 dark:bg-amber-950/50 p-3 text-sm text-amber-950 dark:text-amber-100 leading-relaxed"></p>
+
+        <form id="label-confirm-form" action="/catalog/label-ocr/confirm" method="POST" class="space-y-4">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+          <input type="hidden" name="reviewToken" value="{{reviewToken}}">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="label-review-text" class="text-sm font-bold text-slate-900 dark:text-slate-100">Label text</label>
+              <button type="button" id="label-clear-text" class="tl-btn tl-btn-subtle hidden">Clear text</button>
+            </div>
+            <textarea id="label-review-text" name="text" maxlength="12000" required rows="11" aria-describedby="label-review-help" spellcheck="false" class="block w-full min-w-0 resize-y min-h-[230px] rounded-lg border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-950 p-3 text-base sm:text-sm leading-relaxed text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" placeholder="Ingredients: [write them exactly as printed]&#10;Nutrition per 100 g (or per serving / per 100 ml):&#10;Energy ... kcal&#10;Sugars ... g">{{text}}</textarea>
+            <p id="label-review-help" class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Keep headings and line breaks. Use the printed measurement units and basis. Leave unknown values unentered rather than guessing.</p>
+          </div>
+
+          <label class="flex gap-3 items-start min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 p-3 text-sm leading-relaxed font-medium text-slate-800 dark:text-slate-100 cursor-pointer">
+            <input id="label-confirmed" name="confirmed" value="yes" type="checkbox" required class="mt-0.5 shrink-0 w-5 h-5 accent-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+            <span>I reviewed the text and corrected it to match the label as closely as I can.</span>
+          </label>
+
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+            <p class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Step 3 of 3</p>
+            <button id="label-confirm-submit" type="submit" class="tl-btn tl-btn-primary tl-btn-lg mt-2 w-full">Confirm and analyze</button>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Analysis is informational and based on your confirmed text, not an independently verified product. It does not update the food catalog.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="/js/truelabel-label-ocr.js{{#if assetVersion}}?v={{assetVersion}}{{/if}}" defer></script>
