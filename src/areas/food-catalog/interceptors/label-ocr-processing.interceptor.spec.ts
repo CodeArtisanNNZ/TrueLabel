@@ -23,6 +23,14 @@ describe('F24 processing interceptor cleanup', () => {
     expect(limiter.acquire).toHaveBeenCalledWith(2, 'extract');
     expect(release).toHaveBeenCalledTimes(1);
   });
+  it('still releases the lease if multipart middleware has already removed the buffer', async () => {
+    const incomplete = {
+      getHandler: () => ({ name: 'extract' }),
+      switchToHttp: () => ({ getRequest: () => ({ session: { user: { id: 2 } }, file: {} }) }),
+    } as unknown as ExecutionContext;
+    await expect(lastValueFrom(interceptor.intercept(incomplete, { handle: () => throwError(() => new Error('multipart rejection')) } as CallHandler))).rejects.toThrow('multipart rejection');
+    expect(release).toHaveBeenCalledTimes(1);
+  });
   it('releases lease and erases buffer on failure', async () => {
     const buffer = Buffer.from('food label');
     await expect(lastValueFrom(interceptor.intercept(context(buffer), { handle: () => throwError(() => new Error('failure')) } as CallHandler))).rejects.toThrow('failure');

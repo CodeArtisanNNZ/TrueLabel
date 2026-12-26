@@ -14,7 +14,8 @@ export class LabelOcrProcessingInterceptor implements NestInterceptor {
     const operation = context.getHandler().name === 'extract' ? 'extract' : 'confirm';
     const release = this.limits.acquire(request.session.user!.id, operation);
     return defer(() => next.handle()).pipe(finalize(() => {
-      request.file?.buffer.fill(0);
+      // Multer may clear the buffer while rejecting additional or malformed files.
+      if (Buffer.isBuffer(request.file?.buffer)) request.file.buffer.fill(0);
       release();
     }));
   }
