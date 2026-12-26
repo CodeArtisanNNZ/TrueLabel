@@ -10,7 +10,7 @@ describe('F24 nutrition normalization', () => {
     });
   });
   it('leaves ambiguous and missing units, invalid numbers, mixed columns, unsupported nutrient names unknown', () => {
-    const ambiguous = ['Sugar 10', 'Sodium 10 kcal', 'Protein -1 g', 'Energy 12,5 kcal', 'Fat 2 g 3 g', 'Not a nutrient 2 g'];
+    const ambiguous = ['Sugar 10', 'Sodium 10 kcal', 'Protein -1 g', 'Energy 12,5 kcal', 'Fat 2 g 3 g', 'Not a nutrient 2 g', 'constructor 1 g'];
     expect(service.normalize(ambiguous, []).values).toEqual([]);
     expect(service.normalize(ambiguous, []).unparsed).toEqual(ambiguous);
     expect(service.normalize(['Sugar 2 g'], ['per serving', 'per 100 g'])).toEqual({ basis: 'unknown', values: [], unparsed: ['Sugar 2 g'] });
@@ -18,6 +18,6 @@ describe('F24 nutrition normalization', () => {
   it('does not collapse duplicate values, does not default missing nutrients to zero', () => {
     const result = service.normalize(['Sugar 5 g', 'Sugars 7 g', 'Protein 0 g'], ['per serving']);
     expect(result.values).toEqual([{ name: 'Protein', value: 0, unit: 'g' }]);
-    expect(result.unparsed).toContain('Sugars 7 g');
+    expect(result.unparsed).toEqual(expect.arrayContaining(['Sugar 5 g', 'Sugars 7 g']));
   });
 });

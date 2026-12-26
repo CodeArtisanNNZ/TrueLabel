@@ -27,7 +27,7 @@ export class LabelNutritionNormalizerService {
     const bases = new Set(declaredBases.filter(basis => basis !== 'unknown'));
     const basis = bases.size === 1 ? [...bases][0] : 'unknown';
     if (bases.size > 1) return { basis, values: [], unparsed: lines };
-    const unique = new Map<string, LabelNutritionValue>();
+    const unique = new Map<string, { value: LabelNutritionValue; source: string }>();
     const duplicates = new Set<string>();
     const unparsed: string[] = [];
     for (const line of lines) {
@@ -38,17 +38,19 @@ export class LabelNutritionNormalizerService {
       }
       const key = parsed.name;
       if (unique.has(key) || duplicates.has(key)) {
+        const first = unique.get(key);
+        if (first) unparsed.push(first.source);
         unique.delete(key);
         duplicates.add(key);
         unparsed.push(line);
         continue;
       }
-      unique.set(key, parsed);
+      unique.set(key, { value: parsed, source: line });
     }
     // A duplicate nutrient may represent multiple columns, different units, or a typo.
     // Never choose one arbitrarily: require correction.
     for (const name of duplicates) unparsed.push(name + ': conflicting or repeated values; check the label.');
-    return { basis, values: [...unique.values()], unparsed };
+    return { basis, values: [...unique.values()].map(entry => entry.value), unparsed };
   }
 
   // F24: identify only explicitly printed denominator/serving declarations.
@@ -68,7 +70,9 @@ export class LabelNutritionNormalizerService {
   private parseRow(line: string): LabelNutritionValue | null {
     const match = ROW.exec(line);
     if (!match) return null;
-    const spec = NUTRIENTS[match[1].trim().toLowerCase()];
+    const name = match[1].trim().toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(NUTRIENTS, name)) return null;
+    const spec = NUTRIENTS[name];
     const value = Number(match[2]);
     const rawUnit = match[3].toLowerCase();
     if (!spec || !Number.isFinite(value) || value < 0) return null;
