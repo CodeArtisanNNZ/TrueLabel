@@ -133,3 +133,9 @@ Read alongside [file map](F24_FILE_MAP.md). The `src/areas/food-catalog/services
 **English:** Server-rendered views keep the established visual conventions; client code provides upload feedback and editable review, not food rule or OCR logic. The page keeps manual entry available, explicitly checks confirmation, escapes content and distinguishes unclassified data. OCR is not cached by the service worker, and private responses use no-store. Local browser previews do not imply a permanent photo upload. Python's Tesseract wrapper may use temporary input/output files internally; cleanup is tested, with deployment guidance for ephemeral storage. Any production hosting must complete privacy and access review.
 
 **Failure:** Error messages direct retries/manual use, never display secrets or assume safety. See report for actual responsive verification and gaps.
+
+### Final audit refinements
+
+- Conflicting nutrient rows preserve both original lines; non-canonical/prototype names cannot enter the nutrient dictionary. No missing value is synthesized.
+- Multipart cleanup verifies that a buffer still exists before zeroing it; the lease is released even when Multer rejects an unexpected additional file.
+- F03's `safe` classification is not a food-safety assurance. F24 presents matched rules as rule findings only, with an explicit allergen badge; unavailable analysis and unclassified findings remain uncertain.
