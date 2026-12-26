@@ -54,7 +54,7 @@ curl --fail -H "Authorization: Bearer ${OCR_SERVICE_TOKEN}" \
 - services/confidence_calculation.py: average finite recognized-word confidence values within [0,100], excluding -1, missing, malformed and out-of-range; round(sum / n, 2), or 0.0 if n=0. Engine estimate, not measured transcription accuracy, safety or diagnosis.
 - services/ocr_pipeline.py: orchestrates these steps and closes Pillow images even on failures; no business advice or writes.
 
-The synthetic fixture generator reproduces the exact original controlled text: WHEAT, MILK, SUGAR; per-100-g values; black DejaVu Sans 32; 1100x450 white canvas, plus Gaussian blur radius 4. Before the cloud workspace reset, clean extraction returned **81.31** confidence (missing a space in "Sugar 12g") and blurred extraction returned **47.29**. NestJS initial threshold 75 separates these two examples, but is not a statistically calibrated accuracy threshold. Always require human review regardless of confidence. Different engine builds/fonts and real packaging can change results. The source and fixture generator were restored after an environment reset; rerun all tests on the restored checkout before release.
+The synthetic fixture generator reproduces the exact original controlled text: WHEAT, MILK, SUGAR; per-100-g values; black DejaVu Sans 32; 1100x450 white canvas, plus Gaussian blur radius 4. Before the cloud workspace reset, clean extraction returned **81.31** confidence (missing a space in "Sugar 12g") and blurred extraction returned **47.29**. NestJS initial threshold 75 separates these two examples, but is not a statistically calibrated accuracy threshold. Always require human review regardless of confidence. Different engine builds/fonts and real packaging can change results. The recovered checkout regenerated the original controlled test fixtures and re-measured exactly 81.31 and 47.29 respectively; these are not representative accuracy benchmarks.
 
 ## Privacy and resource isolation
 
@@ -68,7 +68,7 @@ python -m ruff format --check .
 python -m ruff check . --select E4,E7,E9,F,B,SIM,C90 --config 'lint.mccabe.max-complexity=10'
 ```
 
-Before the workspace reset the full Python run observed 56 passing tests; one Starlette warning about httpx TestClient deprecation, no failures. Genuine OCR, blank/blurred label, byte and pixel limits, malformed/multiple uploads, bearer auth, capacity, actual subprocess timeout/temp-file cleanup, contract validation, and generic errors tested. Ruff selected warnings and max complexity 10 passed after flattening nested contexts, naming contrast/height constants, removing unused import and fixing loop variable closure. Restored revision recreated from test source and verified only after a fresh run; do not treat historical results as release evidence. No claim of absolute absence of code smells or medical/food safety accuracy.
+The restored, formatted Python revision was rerun: 56 passing tests in 6.69s; one Starlette warning about httpx TestClient deprecation, no failures. Genuine OCR, blank/blurred label, byte and pixel limits, malformed/multiple uploads, bearer auth, capacity, actual subprocess timeout/temp-file cleanup, contract validation, and generic errors tested. Ruff selected warnings, max complexity 10 and formatting checks (all 27 Python files) passed after flattening nested contexts, naming contrast/height constants, removing unused import, fixing loop variable closure and formatting recovered sources. No claim of absolute absence of code smells or medical/food safety accuracy.
 
 ## Isolated container/staging
 

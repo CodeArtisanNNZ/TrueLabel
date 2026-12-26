@@ -33,8 +33,13 @@ def test_actual_multipart_api(settings, synthetic_label):
 
 def test_unauthenticated_and_disabled(settings, png):
     with TestClient(create_app(settings)) as client:
-        assert client.post("/ocr", files={"image": ("label.png", png)}).status_code == 401
-        assert client.post("/ocr", headers={"Authorization": "Bearer wrong"}).status_code == 401
+        assert (
+            client.post("/ocr", files={"image": ("label.png", png)}).status_code == 401
+        )
+        assert (
+            client.post("/ocr", headers={"Authorization": "Bearer wrong"}).status_code
+            == 401
+        )
     with TestClient(create_app(replace(settings, token=""))) as client:
         assert client.post("/ocr", headers=AUTH).status_code == 503
         assert client.get("/health").status_code == 503
@@ -42,44 +47,79 @@ def test_unauthenticated_and_disabled(settings, png):
 
 def test_bad_image_rejected_even_if_filename_and_mime_match(settings, png):
     with TestClient(create_app(settings)) as client:
-        assert client.post(
-            "/ocr", headers=AUTH, files={"image": ("label.png", b"not png", "image/png")}
-        ).status_code == 415
-        assert client.post(
-            "/ocr", headers=AUTH, files={"image": ("label.png", png[:20], "image/png")}
-        ).status_code == 400
-        assert client.post(
-            "/ocr", headers=AUTH, files={"image": ("label.png", b"", "image/png")}
-        ).status_code == 400
+        assert (
+            client.post(
+                "/ocr",
+                headers=AUTH,
+                files={"image": ("label.png", b"not png", "image/png")},
+            ).status_code
+            == 415
+        )
+        assert (
+            client.post(
+                "/ocr",
+                headers=AUTH,
+                files={"image": ("label.png", png[:20], "image/png")},
+            ).status_code
+            == 400
+        )
+        assert (
+            client.post(
+                "/ocr", headers=AUTH, files={"image": ("label.png", b"", "image/png")}
+            ).status_code
+            == 400
+        )
 
 
 def test_extra_wrong_or_missing_file_rejected(settings, png):
     with TestClient(create_app(settings)) as client:
-        assert client.post(
-            "/ocr", headers=AUTH, files=[("image", ("a.png", png)), ("image", ("b.png", png))]
-        ).status_code == 400
-        assert client.post(
-            "/ocr", headers=AUTH, files={"wrong": ("a.png", png)}
-        ).status_code == 400
-        assert client.post(
-            "/ocr", headers=AUTH,
-            files={"image": ("a.png", png)}, data={"language": "arbitrary"},
-        ).status_code == 400
+        assert (
+            client.post(
+                "/ocr",
+                headers=AUTH,
+                files=[("image", ("a.png", png)), ("image", ("b.png", png))],
+            ).status_code
+            == 400
+        )
+        assert (
+            client.post(
+                "/ocr", headers=AUTH, files={"wrong": ("a.png", png)}
+            ).status_code
+            == 400
+        )
+        assert (
+            client.post(
+                "/ocr",
+                headers=AUTH,
+                files={"image": ("a.png", png)},
+                data={"language": "arbitrary"},
+            ).status_code
+            == 400
+        )
         assert client.post("/ocr", headers=AUTH).status_code == 415
 
 
 def test_upload_limits(settings, png):
     with TestClient(create_app(replace(settings, max_image_bytes=30))) as client:
-        assert client.post(
-            "/ocr", headers=AUTH, files={"image": ("x.png", png)}
-        ).status_code == 413
-        assert client.post(
-            "/ocr", headers=AUTH, files={"image": ("x.png", b"x" * 80_000)}
-        ).status_code == 413
+        assert (
+            client.post(
+                "/ocr", headers=AUTH, files={"image": ("x.png", png)}
+            ).status_code
+            == 413
+        )
+        assert (
+            client.post(
+                "/ocr", headers=AUTH, files={"image": ("x.png", b"x" * 80_000)}
+            ).status_code
+            == 413
+        )
     with TestClient(create_app(replace(settings, max_pixels=500))) as client:
-        assert client.post(
-            "/ocr", headers=AUTH, files={"image": ("x.png", png)}
-        ).status_code == 413
+        assert (
+            client.post(
+                "/ocr", headers=AUTH, files={"image": ("x.png", png)}
+            ).status_code
+            == 413
+        )
 
 
 def test_chunked_oversize_is_rejected(settings):
@@ -101,6 +141,7 @@ def test_chunked_oversize_is_rejected(settings):
 def test_error_responses_are_generic_and_recoverable(settings, png, monkeypatch):
     with TestClient(create_app(settings)) as client:
         for error, status in [(OcrTimeout, 504), (OcrUnavailable, 503)]:
+
             def fail(*_, failure=error):
                 raise failure("private internal detail")
 
@@ -147,20 +188,26 @@ def test_concurrent_request_limit_releases_slot(settings, png, monkeypatch):
             finally:
                 release.set()
             assert (await first).status_code == 200
-            assert (await client.post(
-                "/ocr", headers=AUTH, files={"image": ("label.png", png)}
-            )).status_code == 200
+            assert (
+                await client.post(
+                    "/ocr", headers=AUTH, files={"image": ("label.png", png)}
+                )
+            ).status_code == 200
 
     asyncio.run(scenario())
 
 
-def test_unexpected_failure_does_not_leak_private_detail(settings, png, monkeypatch, caplog):
+def test_unexpected_failure_does_not_leak_private_detail(
+    settings, png, monkeypatch, caplog
+):
     def fail(*_):
         raise ValueError("do not disclose original label")
 
     monkeypatch.setattr(ocr_route, "process_image", fail)
     with TestClient(create_app(settings)) as client:
-        response = client.post("/ocr", headers=AUTH, files={"image": ("label.png", png)})
+        response = client.post(
+            "/ocr", headers=AUTH, files={"image": ("label.png", png)}
+        )
     assert response.status_code == 500
     assert "do not disclose" not in response.text
     assert "do not disclose" not in caplog.text
@@ -170,7 +217,9 @@ def test_unexpected_failure_does_not_leak_private_detail(settings, png, monkeypa
 def test_malformed_multipart_is_rejected(settings):
     with TestClient(create_app(settings)) as client:
         response = client.post(
-            "/ocr", headers={**AUTH, "Content-Type": "multipart/form-data"}, content=b"bad"
+            "/ocr",
+            headers={**AUTH, "Content-Type": "multipart/form-data"},
+            content=b"bad",
         )
     assert response.status_code == 400
 
@@ -187,7 +236,8 @@ def test_slow_upload_times_out(settings, monkeypatch):
 
     async def scenario():
         async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=create_app(settings)), base_url="http://test"
+            transport=httpx.ASGITransport(app=create_app(settings)),
+            base_url="http://test",
         ) as client:
             response = await client.post(
                 "/ocr",

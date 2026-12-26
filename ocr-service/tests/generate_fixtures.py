@@ -38,7 +38,9 @@ def generate_label_bytes(blurred: bool = False) -> bytes:
 def write_fixtures():
     FIXTURE_DIR.mkdir(exist_ok=True)
     (FIXTURE_DIR / "synthetic_food_label.png").write_bytes(generate_label_bytes())
-    (FIXTURE_DIR / "synthetic_food_label_blurred.png").write_bytes(generate_label_bytes(True))
+    (FIXTURE_DIR / "synthetic_food_label_blurred.png").write_bytes(
+        generate_label_bytes(True)
+    )
 
 
 if __name__ == "__main__":

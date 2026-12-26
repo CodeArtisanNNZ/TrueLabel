@@ -45,6 +45,9 @@ export class LabelTextNormalizerService {
     if (nutrition.unparsed.length) notes.push('Some nutrition lines are unresolved; correct the text or treat those values as unknown.');
     if (sections.unclassified.length) {
       notes.push('Other label text was not interpreted as ingredients or nutrition.');
+      if (sections.unclassified.some(line => /^(?:allergens?|contains|may contain)\b/i.test(line))) {
+        notes.push('Separate allergen declarations were not verified by ingredient rules. Read the unresolved lines and the packaging directly.');
+      }
       nutrition.unparsed.push(...sections.unclassified);
     }
     return { ingredients, nutrition, notes };

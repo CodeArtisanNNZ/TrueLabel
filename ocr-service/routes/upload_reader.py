@@ -66,7 +66,12 @@ async def read_upload(request: Request, max_bytes: int) -> bytes:
             form = await MemoryMultipartParser(request, max_bytes).parse()
     except BodyTooLarge as exc:
         raise HTTPException(413, "Image is too large") from exc
-    except (MultiPartException, MultipartParseError, ValueError, ClientDisconnect) as exc:
+    except (
+        MultiPartException,
+        MultipartParseError,
+        ValueError,
+        ClientDisconnect,
+    ) as exc:
         raise HTTPException(400, "Upload exactly one image") from exc
     except TimeoutError as exc:
         raise HTTPException(504, "Image upload timed out") from exc

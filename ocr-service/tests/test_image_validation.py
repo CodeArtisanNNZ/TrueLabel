@@ -63,6 +63,8 @@ def test_reject_animated_png(settings):
         Image.new("RGB", (10, 10), "black") as second,
         BytesIO() as buffer,
     ):
-        first.save(buffer, format="PNG", save_all=True, append_images=[second], duration=50)
+        first.save(
+            buffer, format="PNG", save_all=True, append_images=[second], duration=50
+        )
         with pytest.raises(InvalidImage):
             validate_and_decode(buffer.getvalue(), settings)

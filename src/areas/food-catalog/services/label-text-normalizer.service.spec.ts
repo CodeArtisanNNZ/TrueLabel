@@ -16,6 +16,7 @@ describe('F24 label normalization', () => {
     expect(result.nutrition.basis).toBe('unknown');
     expect(result.nutrition.unparsed).toEqual(['Salt 5','Brand XYZ','May contain nuts']);
     expect(result.notes.join(' ')).toMatch(/unknown/i);
+    expect(result.notes.join(' ')).toContain('Separate allergen declarations were not verified');
   });
   it('does not turn arbitrary label text into ingredients', () => {
     expect(service.normalize('Best product\nSugar 5 g').ingredients).toEqual([]);

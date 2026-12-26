@@ -36,7 +36,10 @@ def validate_and_decode(raw: bytes, settings: OcrSettings) -> Image.Image:
     try:
         # Read metadata and verify the compressed stream before loading pixels.
         with Image.open(BytesIO(raw), formats=[expected_format]) as encoded:
-            if encoded.format != expected_format or getattr(encoded, "n_frames", 1) != 1:
+            if (
+                encoded.format != expected_format
+                or getattr(encoded, "n_frames", 1) != 1
+            ):
                 raise InvalidImage()
             validate_dimensions(*encoded.size, settings.max_pixels)
             encoded.verify()

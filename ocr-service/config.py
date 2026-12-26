@@ -46,7 +46,13 @@ class OcrSettings:
             language=language,
             max_image_bytes=bounded_env_int("OCR_MAX_FILE_SIZE_MB", 5, 1, 10)
             * BYTES_PER_MIB,
-            max_pixels=bounded_env_int("OCR_MAX_PIXELS", DEFAULT_MAX_PIXELS, 1, 25_000_000),
-            process_timeout_seconds=bounded_env_int("OCR_PROCESS_TIMEOUT_SECONDS", 8, 1, 30),
-            max_concurrent_requests=bounded_env_int("OCR_MAX_CONCURRENT_REQUESTS", 2, 1, 4),
+            max_pixels=bounded_env_int(
+                "OCR_MAX_PIXELS", DEFAULT_MAX_PIXELS, 1, 25_000_000
+            ),
+            process_timeout_seconds=bounded_env_int(
+                "OCR_PROCESS_TIMEOUT_SECONDS", 8, 1, 30
+            ),
+            max_concurrent_requests=bounded_env_int(
+                "OCR_MAX_CONCURRENT_REQUESTS", 2, 1, 4
+            ),
         )
