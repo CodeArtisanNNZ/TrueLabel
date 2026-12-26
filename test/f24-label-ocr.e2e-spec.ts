@@ -91,7 +91,7 @@ describe('F24 Food-label OCR', () => {
     const result = await analyze(consumer, corrected, ocr.body.reviewToken).expect(200);
     expect(result.text).toContain('Your label analysis');
     expect(result.text).toContain('Wheat, Milk, Water');
-    expect(result.text).toContain('Allergen');
+    expect(result.text).toContain('Allergen identified');
     expect(result.text).toContain('80 mg');
     expect(result.text).toContain('per 100 g');
     expect(result.text).not.toContain('official TrueLabel Food Quality Score:');

@@ -30,7 +30,7 @@
         <section class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden">
           <header class="px-4 py-4 sm:px-5 border-b border-slate-200 dark:border-slate-800">
             <h2 class="text-lg font-bold font-display text-slate-900 dark:text-slate-100">Ingredient and allergen rule findings</h2>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Matched findings from the existing TrueLabel rules.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Findings and unmatched ingredients from the existing TrueLabel rules.</p>
           </header>
           {{#if analysis.warnings.length}}
             <ul class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -38,7 +38,14 @@
                 <li class="p-4 sm:px-5 space-y-1.5 break-words">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">{{name}}</h3>
-                    {{#if severity}}<span class="px-2 py-1 text-xs border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 rounded">{{severity}}</span>{{/if}}
+                    {{#if (eq ruleType "Allergen")}}
+                      <span class="px-2 py-1 text-xs font-semibold border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/50 rounded">Allergen identified</span>
+                      {{#if (eq severity "Unknown")}}<span class="text-xs text-slate-600 dark:text-slate-300">Rule classification unknown</span>{{/if}}
+                    {{else if (eq severity "safe")}}
+                      <span class="text-xs text-slate-600 dark:text-slate-300">Rule matched; not safety verification</span>
+                    {{else if severity}}
+                      <span class="px-2 py-1 text-xs border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 rounded">Rule classification: {{severity}}</span>
+                    {{/if}}
                   </div>
                   <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ingredient}}{{#if ruleType}} ({{ruleType}}){{/if}}</p>
                   {{#if explanation}}<p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{{explanation}}</p>{{/if}}
@@ -47,7 +54,7 @@
               {{/each}}
             </ul>
           {{else}}
-            <p class="p-4 sm:p-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">No configured rules matched the structured text. This is not a safety or allergen-free guarantee.</p>
+            <p class="p-4 sm:p-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">No rule findings are available for this text. Read the notes and the original packaging. This is not a safety or allergen-free guarantee.</p>
           {{/if}}
         </section>
       </div>

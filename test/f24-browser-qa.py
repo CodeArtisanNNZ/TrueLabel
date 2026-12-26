@@ -73,6 +73,13 @@ def open_label(page, args):
     assert page.locator("#label-review-text").is_editable()
 
 
+def capture_screenshot(page, path):
+    """Capture the genuine page from its top, without altering its contents."""
+    page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+    page.wait_for_function("window.scrollY === 0")
+    page.screenshot(path=str(path), full_page=True)
+
+
 def assert_responsive(page, screenshot_directory, prefix):
     """Check the actual rendered DOM, not only CSS source, at each required width."""
     for width in VIEWPORTS:
@@ -93,13 +100,13 @@ def assert_responsive(page, screenshot_directory, prefix):
             if control.count() and control.is_visible():
                 assert control.bounding_box()["height"] >= 43.5, (selector, width)
         if screenshot_directory and width in (390, 768, 1280):
-            page.screenshot(path=str(screenshot_directory / f"{prefix}-{width}.png"), full_page=True)
+            capture_screenshot(page, screenshot_directory / f"{prefix}-{width}.png")
         print(f"PASS {prefix} {width}px: {dimensions}", flush=True)
 
 
 def extract_photo(page, photo):
     page.locator("#label-file-input").set_input_files(str(photo))
-    assert page.locator("#label-photo-preview").is_visible()
+    page.locator("#label-photo-preview").wait_for(state="visible", timeout=10_000)
     with page.expect_response(
         lambda response: urlparse(response.url).path == "/catalog/label-ocr/extract",
         timeout=40_000,
@@ -145,6 +152,10 @@ def confirm_corrected_label(page):
     assert "Milk" in page.locator("main").inner_text()
     assert "350" in page.locator("main").inner_text()
     assert "not an official product record" in page.locator("main").inner_text()
+    # Existing F03 fixture has gluten-allergen rule with generic hazardLevel "safe".
+    # It must appear as an allergen warning, never as a standalone safe badge.
+    assert page.get_by_text("Allergen identified", exact=True).count() >= 1
+    assert page.locator("main").get_by_text("safe", exact=True).count() == 0
     print("PASS corrected text requires confirmation and reaches real analysis", flush=True)
 
 
@@ -169,6 +180,9 @@ def run(args):
             page.on("pageerror", lambda error: errors.append(str(error)))
 
             page.goto(args.base_url + "/auth/switch-role/consumer", wait_until="domcontentloaded")
+            dock_minimize = page.locator("#viva-dock-minimize-btn")
+            if dock_minimize.is_visible():
+                dock_minimize.click()
             open_label(page, args)
             assert_responsive(page, args.screenshots, "upload")
             page.set_viewport_size({"width": 390, "height": 844})
@@ -178,6 +192,8 @@ def run(args):
                 failed = extract_photo(page, clean)
                 assert failed["status"] == "manual", "Expected actual OCR service failure"
                 assert page.locator("#label-review-text").input_value() == "Existing manual text"
+                if args.screenshots:
+                    capture_screenshot(page, args.screenshots / "service-failure-review-390.png")
                 page.locator("#label-manual-entry").click()
                 confirm_corrected_label(page)
                 print("PASS real service-failure response leaves manual workflow usable", flush=True)
@@ -185,7 +201,7 @@ def run(args):
                 result = extract_photo(page, clean)
                 assert result["status"] != "manual" and "milk" in result["text"].lower(), result
                 if args.screenshots:
-                    page.screenshot(path=str(args.screenshots / "real-ocr-review-390.png"), full_page=True)
+                    capture_screenshot(page, args.screenshots / "real-ocr-review-390.png")
                 confirm_corrected_label(page)
                 assert_responsive(page, args.screenshots, "analysis")
                 open_label(page, args)
@@ -194,7 +210,7 @@ def run(args):
                 if args.require_low_confidence:
                     assert degraded["status"] == "low-confidence", degraded
                 if args.screenshots:
-                    page.screenshot(path=str(args.screenshots / "degraded-photo-review-390.png"), full_page=True)
+                    capture_screenshot(page, args.screenshots / "degraded-photo-review-390.png")
                 print(f"Actual degraded image status: {degraded['status']}", flush=True)
                 page.locator("#label-manual-entry").click()
                 confirm_corrected_label(page)
